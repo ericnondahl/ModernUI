@@ -7,7 +7,7 @@ namespace ModernUI;
 [JsonConverter(typeof(JsonStringEnumConverter<HudMode>))]
 public enum HudMode
 {
-	/// <summary>The webcast look: rings, navball, throttle and propellant, T+. No controls.</summary>
+	/// <summary>The bare minimum: rings, navball, throttle and propellant, T+. No controls.</summary>
 	Clean,
 	/// <summary>Everything, with the side panels as one-line headers that open on a click.</summary>
 	Flight,

@@ -1,8 +1,9 @@
 # ModernUI
 
-A flight HUD for [Kitten Space Agency](https://ksa.ahwoo.com) in the style of a launch
-webcast: flat, black and white, thin rings and big numbers. It replaces every stock flight
-gauge, controls included, and stays out of the way when nothing needs you.
+A complete, minimalist replacement for the flight HUD in [Kitten Space Agency](https://ksa.ahwoo.com).
+It replaces every stock flight gauge, controls included, with a modern, minimal one: thin
+lines and big numbers, no boxes or frames. It stays at the edges of the screen and folds
+away when nothing needs you, so the game's visuals come first.
 
 ![ModernUI in flight](images/flight-v3.jpg)
 
@@ -31,7 +32,7 @@ greyed by the same rules.
 
 Press **P** to cycle them, or pick one in **Mods → ModernUI mode** in the game's menu bar.
 
-- **CLEAN**: the webcast look. Rings, navball, throttle and propellant bars, T+. No controls.
+- **CLEAN**: the bare minimum. Rings, navball, throttle and propellant bars, T+. No controls.
 - **FLIGHT** (default): everything; staging, crew and autopilot are short headers that
   open on a click (closed, staging still shows what the next stage fires), and the burn and target cards appear only when they apply.
 - **FULL**: everything, every panel open.
