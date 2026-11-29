@@ -39,6 +39,19 @@ public class Settings
 	public HudColor Color { get; set; } = HudColor.White;
 
 	/// <summary>
+	/// The HUD's size in percent, on top of its fit to the screen (100: as designed). The
+	/// game's own interface and gauge scales don't reach it, since it draws on its own.
+	/// Larger than 100 only as far as the screen is wide enough for the bottom row (see Canvas).
+	/// </summary>
+	public int Scale { get; set; } = 100;
+
+	public const int MinScale = 50, MaxScale = 200;
+
+	/// <summary>Scale as a factor, kept within MinScale..MaxScale.</summary>
+	[JsonIgnore]
+	public float ScaleFactor => Math.Clamp(Scale, MinScale, MaxScale) / 100f;
+
+	/// <summary>
 	/// Propellant and tank bars (the HUD's, the part window's) in the game's colour for each
 	/// resource; off (the default), in the HUD's colour.
 	/// </summary>

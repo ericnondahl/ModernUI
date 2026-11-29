@@ -52,6 +52,9 @@ Everything is under **Mods → ModernUI** in the game's menu bar:
   hide-UI key, hides it too.
 - **Mode**: CLEAN, FLIGHT or FULL (see above).
 - **Colour**: the whole HUD in amber, orange, cyan, green or pink instead of white.
+- **Scale**: the HUD's size, 70% to 150%. The game's interface and gauge scales don't
+  change it. Sizes above 100% need a window wider than 16:9 (an ultrawide), so the bottom
+  row still fits; on a 16:9 screen they are greyed out.
 - **Hide stock gauges**: untick it to keep the stock gauges alongside the HUD.
 - **Section icons**: the small icons before each section's label (speed, staging, crew,
   autopilot...).

@@ -121,11 +121,45 @@ static class ModsMenu
 			}
 		}
 
+		if (ImGui.BeginMenu("Scale"))
+		{
+			try
+			{
+				ScaleItems(s);
+			}
+			finally
+			{
+				ImGui.EndMenu();
+			}
+		}
+
 		ImGui.Separator();
 		Toggle("Hide stock gauges", s.HideStockGauges, v => s.HideStockGauges = v);
 		Toggle("Section icons", s.SectionIcons, v => s.SectionIcons = v);
 		Toggle("Resource colours", s.ResourceColors, v => s.ResourceColors = v);
 		Toggle("Style part windows", s.StylePartWindows, v => s.StylePartWindows = v);
+	}
+
+	static readonly int[] Scales = [70, 80, 90, 100, 110, 125, 150];
+
+	// The HUD's size. Sizes past what fits across this window are greyed (the bottom row
+	// would overlap); a wider window allows more.
+	static void ScaleItems(Settings s)
+	{
+		float max = Canvas.MaxUserScale(Hud.MinWidth);
+		bool capped = false;
+		foreach (int percent in Scales)
+		{
+			bool fits = percent <= 100 || percent / 100f <= max + 0.005f;
+			capped |= !fits;
+			if (ImGui.MenuItem($"{percent}%", default, s.Scale == percent, fits || s.Scale == percent))
+			{
+				s.Scale = percent;
+				s.Save();
+			}
+		}
+		if (capped)
+			ImGui.TextDisabled("Larger needs a wider window");
 	}
 
 	/// <summary>A ticked item for an on/off setting, saved when it changes.</summary>
