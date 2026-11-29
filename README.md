@@ -28,24 +28,35 @@ away when nothing needs you, so the game's visuals come first.
 Every control does what the stock button does, through the same game code, and is lit and
 greyed by the same rules.
 
+A part's window (click a part, then **Open Details**) and the menu a click on a part opens
+are drawn in the HUD's style too: a black panel, the part's name in capitals, Barlow,
+outlined buttons, and tank contents as thin bars like the propellant bars. What's in them
+is the game's own, unchanged.
+
 ## Modes
 
-Press **P** to cycle them, or pick one in **Mods → ModernUI mode** in the game's menu bar.
+Press **P** to cycle them, or pick one in **Mods → ModernUI → Mode** in the game's menu bar.
 
 - **CLEAN**: the bare minimum. Rings, navball, throttle and propellant bars, T+. No controls.
 - **FLIGHT** (default): everything; staging, crew and autopilot are short headers that
   open on a click (closed, staging still shows what the next stage fires), and the burn and target cards appear only when they apply.
 - **FULL**: everything, every panel open.
 
-**Mods → ModernUI** turns the HUD off (the stock gauges come back), and **Mods → ModernUI:
-hide stock gauges** keeps the stock gauges alongside it. F2, the game's hide-UI key, hides
-it too.
+## Options
 
-**Mods → ModernUI: section icons** turns off the small icons before each section's label
-(speed, staging, crew, autopilot...).
+Everything is under **Mods → ModernUI** in the game's menu bar:
 
-**Mods → ModernUI colour** draws the whole HUD in amber, orange, cyan, green or pink
-instead of white.
+- **Enabled**: untick it to turn the HUD off (the stock gauges come back). F2, the game's
+  hide-UI key, hides it too.
+- **Mode**: CLEAN, FLIGHT or FULL (see above).
+- **Colour**: the whole HUD in amber, orange, cyan, green or pink instead of white.
+- **Hide stock gauges**: untick it to keep the stock gauges alongside the HUD.
+- **Section icons**: the small icons before each section's label (speed, staging, crew,
+  autopilot...).
+- **Resource colours**: tick it to draw the propellant and tank bars in the game's colour for
+  each resource (hydrogen blue, NTO red, MMH orange...) instead of the HUD's colour.
+- **Style part windows**: untick it to have the part window and part menu drawn as the
+  game draws them.
 
 ![The HUD in each colour: white, amber, orange, cyan, green, pink](images/colours.jpg)
 

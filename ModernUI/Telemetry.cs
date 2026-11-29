@@ -3,8 +3,11 @@ using KSA;
 
 namespace ModernUI;
 
-/// <summary>One propellant, summed over every tank on the vehicle.</summary>
-public readonly record struct Propellant(string Name, float Mass, float Fraction);
+/// <summary>
+/// One propellant, summed over every tank on the vehicle. Colour: the game's colour for the
+/// substance (its tank bars'), if it has one.
+/// </summary>
+public readonly record struct Propellant(string Name, float Mass, float Fraction, float4? Colour);
 
 /// <summary>
 /// The numbers the HUD shows, read once per frame. Keeping game-API calls in this one
@@ -126,7 +129,8 @@ public readonly record struct Telemetry(
 		var result = new List<Propellant>(Sums.Count);
 		foreach (var (phase, sum) in Sums)
 			if (sum.Capacity > 0)
-				result.Add(new Propellant(phase.Substance.ShortName.ToUpperInvariant(), sum.Mass, Math.Clamp(sum.Stored / sum.Capacity, 0, 1)));
+				result.Add(new Propellant(phase.Substance.ShortName.ToUpperInvariant(), sum.Mass,
+					Math.Clamp(sum.Stored / sum.Capacity, 0, 1), phase.Substance.UiColor));
 		// The biggest tanks first: the main propellants before RCS and the like.
 		result.Sort((a, b) => b.Mass.CompareTo(a.Mass));
 		return result;

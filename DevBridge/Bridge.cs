@@ -116,6 +116,7 @@ public class Bridge
 				"/camera" => await OnGameThread(() => Commands.SetCamera(Arg("mode"))),
 				"/set" => await OnGameThread(() => Commands.SetEnum(Arg("enum"), Arg("value"))),
 				"/console" => await Commands.Console(Arg("cmd")),
+				"/partwindow" => await OnGameThread(() => Commands.PartWindow(query["part"], query["open"] != "0", query["menu"] == "1")),
 				"/ui" =>await OnGameThread(() => Commands.ShowUi(Arg("show") != "0")),
 				"/fault" => await OnGameThread(() => Faults.Run(query["at"])),
 				"/wait" => await Commands.WaitFrames(int.TryParse(query["frames"], out var n) ? n : 60),

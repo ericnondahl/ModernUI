@@ -82,10 +82,10 @@ public static class Failsafe
 			return;
 		Tripped = Describe(e);
 		Console.WriteLine($"ModernUI: switched off after an error, probably after a game update; the stock HUD is back. " +
-			$"Turn it on again in Mods → ModernUI. Please report this with the lines below.\n{e}");
+			$"Turn it on again in Mods → ModernUI → Enabled. Please report this with the lines below.\n{e}");
 	}
 
-	/// <summary>Lets the HUD try again (Mods → ModernUI).</summary>
+	/// <summary>Lets the HUD try again (Mods → ModernUI → Enabled).</summary>
 	public static void Reset()
 	{
 		Tripped = null;

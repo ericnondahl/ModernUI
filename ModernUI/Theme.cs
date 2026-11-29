@@ -1,4 +1,5 @@
 using Brutal.ImGuiApi;
+using Brutal.Numerics;
 
 namespace ModernUI;
 
@@ -14,6 +15,15 @@ public static class Theme
 		("White", HudColor.White), ("Amber", HudColor.Amber), ("Orange", HudColor.Orange),
 		("Cyan", HudColor.Cyan), ("Green", HudColor.Green), ("Pink", HudColor.Pink),
 	];
+
+	/// <summary>
+	/// A resource's fill: the game's colour for the substance (oxygen white, hydrogen blue...)
+	/// while the player keeps resource colours on and the game gives it one; the ink otherwise.
+	/// </summary>
+	public static ImColor8 Resource(float4? colour, byte alpha) =>
+		Settings.Current.ResourceColors && colour is { } c
+			? new((byte)(Math.Clamp(c.X, 0, 1) * 255), (byte)(Math.Clamp(c.Y, 0, 1) * 255), (byte)(Math.Clamp(c.Z, 0, 1) * 255), alpha)
+			: Ink(alpha);
 
 	/// <summary>The ink at the given opacity.</summary>
 	public static ImColor8 Ink(byte alpha) => Settings.Current.Color switch

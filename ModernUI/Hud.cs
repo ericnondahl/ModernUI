@@ -7,7 +7,8 @@ namespace ModernUI;
 public readonly record struct Ring(Icon Icon, string Label, string Value, string Unit, double Fraction);
 
 /// <summary>A bar gauge: a label and value over a thin bar. Inactive bars draw dimmed.</summary>
-public readonly record struct Bar(string Label, string Value, double Fraction, bool Active = true);
+/// <summary>A bar at the bottom right. Colour: its fill's, if not the ink (a resource's colour).</summary>
+public readonly record struct Bar(string Label, string Value, double Fraction, bool Active = true, ImColor8? Colour = null);
 
 /// <summary>
 /// Minimal band along the bottom of the screen: ring gauges on the left, the
@@ -57,7 +58,8 @@ public static class Hud
 	// block, the navball with its pitch and roll and its frame buttons, the engine deck and
 	// the bars, with a little air between. Narrower screens scale the HUD down (see Canvas).
 	const float MinWidth = 1900;
-	const float BarStroke = 4;
+	/// <summary>The bars' thickness (design units); the part window's tank bars use it too.</summary>
+	public const float BarStroke = 4;
 	const float BarRowGap = 42;
 	const int MaxPropellantBars = 4;
 
@@ -140,7 +142,7 @@ public static class Hud
 
 		var bars = new List<Bar> { ThrottleBar(t) };
 		foreach (var p in t.Propellants.Take(MaxPropellantBars))
-			bars.Add(new Bar(p.Name, $"{p.Fraction * 100:0}%", p.Fraction));
+			bars.Add(new Bar(p.Name, $"{p.Fraction * 100:0}%", p.Fraction, Colour: Theme.Resource(p.Colour, 255)));
 		float right = c.Size.X - Margin;
 		for (int i = 0; i < bars.Count; i++)
 			DrawBar(c, right, labelsY - (bars.Count - 1 - i) * BarRowGap, bars[i]);
@@ -508,6 +510,6 @@ public static class Hud
 		float f = (float)Math.Clamp(b.Fraction, 0.0, 1.0);
 		c.Line(new float2(left, barY), new float2(right, barY), Track, BarStroke);
 		if (f > 0.001f)
-			c.Line(new float2(left, barY), new float2(left + BarWidth * f, barY), colour, BarStroke);
+			c.Line(new float2(left, barY), new float2(left + BarWidth * f, barY), b.Active ? b.Colour ?? colour : colour, BarStroke);
 	}
 }
