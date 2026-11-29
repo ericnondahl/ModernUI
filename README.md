@@ -33,6 +33,8 @@ are drawn in the HUD's style too: a black panel, the part's name in capitals, Ba
 outlined buttons, and tank contents as thin bars like the propellant bars. What's in them
 is the game's own, unchanged.
 
+![A part's window and click menu in the HUD's style](images/part-window.jpg)
+
 ## Modes
 
 Press **P** to cycle them, or pick one in **Mods → ModernUI → Mode** in the game's menu bar.
