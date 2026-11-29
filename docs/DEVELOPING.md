@@ -24,6 +24,17 @@
   digits (numbers don't jitter), tracking for small capitals, caps centred vertically.
 - **Stock gauges:** a Harmony prefix on `GaugeCanvas.OnDrawUi` skips their drawing while
   the HUD shows. Their enabled flags and saved HUD layouts are untouched.
+- **Part window:** `PartWindow.cs` restyles the part window in flight (Open Details) and
+  the click menu (Mods → ModernUI → Style part windows), and leaves what's in them
+  to the game. While a part draws its window (a prefix and finalizer on
+  `Part.OnDrawUi`), `ConsoleStyle`'s colours (its `*U32` properties, set by reflection) are
+  ours, its widget style gets our colours and Barlow pushed on top, our title and close mark
+  are drawn over its title bar, and `ImGuiHelper.ColoredFillBar`, `Draw2ColumnTextWidget`
+  and `DrawCheckbox` (outside a table, the game's draws the box a line below its label) draw
+  in the HUD's style. The click menu gets the same, with the popup's colours pushed before
+  the game begins it, and a transpiler on `Part.OnDrawUi` that swaps the menu title's grey
+  and mixed-case name for our ink and capitals (left alone if the code has changed). Nothing else uses our style: other windows stay stock. The finalizer puts the game's colours back even if the part's
+  drawing throws.
 - **Fonts:** Barlow (SIL OFL 1.1, `ModernUI/Assets/Fonts`), added to the game's font
   manager after each font rebuild, since the game only scans its own `Content` folder.
 - **Game updates:** ModernUI patches and calls the game's internals, which a new build can
@@ -107,6 +118,7 @@ scripts/dev.sh call key --data-urlencode name=P           # press a key through 
 scripts/dev.sh call windowpos --data-urlencode x=300 --data-urlencode y=200
                                           # pretend the window is at (300, 200) on the desktop, as on
                                           # Windows in windowed mode: drawing and clicks (not drags); 0 0 undoes it
+scripts/dev.sh call partwindow --data-urlencode part=3    # open a part's window (Open Details; menu=1: its click menu); no part: list them
 scripts/dev.sh call fault --data-urlencode at=button   # make ModernUI throw once mid-frame (draw, button, glitch; reset: back on)
 scripts/dev.sh console simspeed 10        # any game console command, with its log output
 scripts/dev.sh call set --data-urlencode enum=FlightComputerAttitudeTrackTarget --data-urlencode value=Prograde

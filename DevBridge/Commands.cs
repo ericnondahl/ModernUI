@@ -39,6 +39,7 @@ public static class Commands
 			["/ui?show=0|1"] = "hide or show the game's whole UI (mods' too)",
 			["/fault?at=draw|button|glitch|reset"] = "make ModernUI throw once, to test its failsafe: draw, button (a missing method, as after a game update: the HUD switches off), glitch (an ordinary error: one frame skipped); reset turns it back on; without at, its failsafe state",
 			["/windowpos?x=<x>&y=<y>"] = "pretend the game window's top left is at (x, y) on the desktop, as on Windows in windowed mode (the Mac port says (0, 0) wherever it is): ImGui's main viewport and the mouse move there; drawing and clicks behave as on Windows, drags don't; (0, 0) puts it back",
+			["/partwindow?part=<index or name>&open=0|1&menu=1"] = "open (or close) a part's details window in flight, as its click menu's Open Details does; menu=1: its click menu instead (at the mouse, which must be over the game: hold it there with a /point that lasts a few seconds), as a right-click on the part opens it; without part, the controlled vehicle's parts by index",
 			["/wait?frames=<n>"] = "return after n more frames (default 60)",
 		},
 	};
@@ -549,5 +550,27 @@ public static class Commands
 	{
 		Program.DrawUI = show;
 		return new { drawUi = show };
+	}
+
+	// A part's details window (Part.ShowPartWindow, internal), as "Open Details" opens it:
+	// placed next to the part. Without a part, the controlled vehicle's parts by index.
+	public static object? PartWindow(string? part, bool open, bool menu)
+	{
+		var v = Program.ControlledVehicle ?? throw new InvalidOperationException("no controlled vehicle");
+		var parts = v.Parts.Parts.ToArray();
+		if (string.IsNullOrEmpty(part))
+			return new { parts = parts.Select((p, i) => new { index = i, name = p.DisplayName, open = p.IsPartWindowOpen }) };
+		var chosen = int.TryParse(part, out int index) && index >= 0 && index < parts.Length ? parts[index]
+			: parts.FirstOrDefault(p => p.DisplayName.Equals(part, StringComparison.OrdinalIgnoreCase))
+			?? throw new ArgumentException($"no part '{part}'");
+		if (menu)
+		{
+			chosen.PartClicked = true;
+			return new { part = chosen.DisplayName, menu };
+		}
+		const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+		typeof(Part).GetField("ShowPartWindow", flags)!.SetValue(chosen, open);
+		typeof(Part).GetField("_resetNextWindowPosition", flags)!.SetValue(chosen, open);
+		return new { part = chosen.DisplayName, open };
 	}
 }

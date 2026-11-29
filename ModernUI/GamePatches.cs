@@ -16,7 +16,7 @@ static class HideStockGauges
 }
 
 /// <summary>
-/// The Mods menu in the game's menu bar. The game calls Program.DrawProgramMenusHook,
+/// The Mods menu in the game's menu bar: one ModernUI row, everything under it. The game calls Program.DrawProgramMenusHook,
 /// an empty method, after drawing its own menus.
 /// </summary>
 [HarmonyPatch(typeof(Program), nameof(Program.DrawProgramMenusHook))]
@@ -55,12 +55,27 @@ static class ModsMenu
 		}
 	}
 
+	// One row in the Mods menu, everything ModernUI has under it.
 	static void Items()
+	{
+		if (!ImGui.BeginMenu("ModernUI"))
+			return;
+		try
+		{
+			ModernUIItems();
+		}
+		finally
+		{
+			ImGui.EndMenu();
+		}
+	}
+
+	static void ModernUIItems()
 	{
 		var s = Settings.Current;
 		// Off after an error (see Failsafe): unticked, and ticking it tries again.
-		bool enabled = s.Enabled && Failsafe.Tripped == null, hide = s.HideStockGauges;
-		if (ImGui.MenuItem("ModernUI", default, ref enabled))
+		bool enabled = s.Enabled && Failsafe.Tripped == null;
+		if (ImGui.MenuItem("Enabled", default, ref enabled))
 		{
 			if (Failsafe.Tripped != null)
 			{
@@ -74,18 +89,9 @@ static class ModsMenu
 			ImGui.TextDisabled($"  Off after an error, probably a game update (see logs/console.log)");
 		else if (Failsafe.FailedPatches.Count > 0)
 			ImGui.TextDisabled($"  Partly working after a game update: {string.Join(", ", Failsafe.FailedPatches)} off");
-		if (ImGui.MenuItem("ModernUI: hide stock gauges", default, ref hide))
-		{
-			s.HideStockGauges = hide;
-			s.Save();
-		}
-		bool icons = s.SectionIcons;
-		if (ImGui.MenuItem("ModernUI: section icons", default, ref icons))
-		{
-			s.SectionIcons = icons;
-			s.Save();
-		}
-		if (ImGui.BeginMenu("ModernUI mode"))
+
+		ImGui.Separator();
+		if (ImGui.BeginMenu("Mode"))
 		{
 			try
 			{
@@ -98,7 +104,7 @@ static class ModsMenu
 				ImGui.EndMenu();
 			}
 		}
-		if (ImGui.BeginMenu("ModernUI colour"))
+		if (ImGui.BeginMenu("Colour"))
 		{
 			try
 			{
@@ -114,6 +120,21 @@ static class ModsMenu
 				ImGui.EndMenu();
 			}
 		}
+
+		ImGui.Separator();
+		Toggle("Hide stock gauges", s.HideStockGauges, v => s.HideStockGauges = v);
+		Toggle("Section icons", s.SectionIcons, v => s.SectionIcons = v);
+		Toggle("Resource colours", s.ResourceColors, v => s.ResourceColors = v);
+		Toggle("Style part windows", s.StylePartWindows, v => s.StylePartWindows = v);
+	}
+
+	/// <summary>A ticked item for an on/off setting, saved when it changes.</summary>
+	static void Toggle(string label, bool value, Action<bool> set)
+	{
+		if (!ImGui.MenuItem(label, default, ref value))
+			return;
+		set(value);
+		Settings.Current.Save();
 	}
 }
 

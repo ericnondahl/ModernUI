@@ -53,6 +53,16 @@ public readonly struct Canvas
 		return new(ImGui.GetBackgroundDrawList(viewport), viewport.Pos, viewport.Size, ImGui.GetIO().DisplayFramebufferScale.Y, minWidth);
 	}
 
+	/// <summary>
+	/// The current ImGui window's draw list, with the screen's design units: for drawing
+	/// inside a window (the part window's title) in the HUD's text style.
+	/// </summary>
+	public static Canvas ForWindow()
+	{
+		var viewport = ImGui.GetMainViewport();
+		return new(ImGui.GetWindowDrawList(), viewport.Pos, viewport.Size, ImGui.GetIO().DisplayFramebufferScale.Y, 1);
+	}
+
 	/// <summary>The viewport the HUD is on (its regions go there too).</summary>
 	public static ImGuiViewportPtr Viewport => ImGui.GetMainViewport();
 
@@ -144,7 +154,7 @@ public readonly struct Canvas
 	}
 
 	// ImColor8 is ImGui's packed 32-bit colour (ImU32) with its bytes private.
-	static uint Pack(ImColor8 c) => System.Runtime.CompilerServices.Unsafe.As<ImColor8, uint>(ref c);
+	public static uint Pack(ImColor8 c) => System.Runtime.CompilerServices.Unsafe.As<ImColor8, uint>(ref c);
 
 	// ---- text ----
 

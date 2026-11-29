@@ -38,6 +38,18 @@ public class Settings
 	/// <summary>The colour the HUD draws in; white unless the player picks another.</summary>
 	public HudColor Color { get; set; } = HudColor.White;
 
+	/// <summary>
+	/// Propellant and tank bars (the HUD's, the part window's) in the game's colour for each
+	/// resource; off (the default), in the HUD's colour.
+	/// </summary>
+	public bool ResourceColors { get; set; }
+
+	/// <summary>
+	/// The part window and the menu a click on a part opens, in flight, in the HUD's style
+	/// (see PartWindowStyle); off, as the game draws them.
+	/// </summary>
+	public bool StylePartWindows { get; set; } = true;
+
 	/// <summary>Small icons before the section labels (SPEED, STAGING, CREW...).</summary>
 	public bool SectionIcons { get; set; } = true;
 
