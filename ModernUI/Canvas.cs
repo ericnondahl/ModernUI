@@ -32,13 +32,37 @@ public readonly struct Canvas
 	// Physical pixels per ImGui unit (2 on a Retina display): text snaps to physical pixels.
 	readonly float _pixelsPerPoint;
 
-	Canvas(ImDrawListPtr draw, float2 origin, float2 pixels, float pixelsPerPoint, float minWidth)
+	Canvas(ImDrawListPtr draw, float2 origin, float2 pixels, float pixelsPerPoint, float minWidth, float userScale = 1)
 	{
 		Draw = draw;
 		_origin = origin;
 		_pixelsPerPoint = pixelsPerPoint > 0 ? pixelsPerPoint : 1;
-		_scale = Math.Min(pixels.Y / DesignHeight, pixels.X / minWidth);
+		_scale = ScaleFor(pixels, minWidth, userScale);
 		Size = pixels / _scale;
+	}
+
+	/// <summary>
+	/// ImGui units per design unit: the fit to the screen (its height, or its width when that
+	/// is narrower than minWidth) times the player's scale. Larger than the fit only as far as
+	/// the screen is wide enough: minWidth units always fit across it.
+	/// </summary>
+	static float ScaleFor(float2 pixels, float minWidth, float userScale)
+	{
+		float widthFit = pixels.X / minWidth;
+		float fit = Math.Min(pixels.Y / DesignHeight, widthFit);
+		return Math.Min(fit * userScale, widthFit);
+	}
+
+	/// <summary>
+	/// The largest player's scale that still fits minWidth across the game's window: 1 on a
+	/// screen just wide enough for it, more on a wider one.
+	/// </summary>
+	public static float MaxUserScale(float minWidth)
+	{
+		var pixels = (float2)ImGui.GetMainViewport().Size;
+		if (pixels.X <= 0 || pixels.Y <= 0)
+			return 1;
+		return Math.Max(1, ScaleFor(pixels, minWidth, float.PositiveInfinity) / ScaleFor(pixels, minWidth, 1));
 	}
 
 	/// <summary>
@@ -46,11 +70,12 @@ public readonly struct Canvas
 	/// so the game's menu bar, its open menus and its windows draw over the HUD. (The
 	/// foreground list would draw over all of them.) minWidth: the narrowest the layout
 	/// fits in, in design units; a narrower screen scales the layout down to fit it.
+	/// userScale: the player's size for the HUD (Settings.Scale), on top of that fit.
 	/// </summary>
-	public static Canvas ForScreen(float minWidth)
+	public static Canvas ForScreen(float minWidth, float userScale = 1)
 	{
 		var viewport = ImGui.GetMainViewport();
-		return new(ImGui.GetBackgroundDrawList(viewport), viewport.Pos, viewport.Size, ImGui.GetIO().DisplayFramebufferScale.Y, minWidth);
+		return new(ImGui.GetBackgroundDrawList(viewport), viewport.Pos, viewport.Size, ImGui.GetIO().DisplayFramebufferScale.Y, minWidth, userScale);
 	}
 
 	/// <summary>

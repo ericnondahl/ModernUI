@@ -57,7 +57,7 @@ public static class Hud
 	// The narrowest screen the bottom row fits across (design units): the rings and the orbit
 	// block, the navball with its pitch and roll and its frame buttons, the engine deck and
 	// the bars, with a little air between. Narrower screens scale the HUD down (see Canvas).
-	const float MinWidth = 1900;
+	public const float MinWidth = 1900;
 	/// <summary>The bars' thickness (design units); the part window's tank bars use it too.</summary>
 	public const float BarStroke = 4;
 	const float BarRowGap = 42;
@@ -78,7 +78,7 @@ public static class Hud
 	public static void Draw(Telemetry t, KSA.Vehicle vehicle)
 	{
 		Showing = true;
-		var c = Canvas.ForScreen(MinWidth);
+		var c = Canvas.ForScreen(MinWidth, Settings.Current.ScaleFactor);
 		Controls.BeginFrame();
 		var mode = Settings.Current.Mode;
 		bool clean = mode == HudMode.Clean, full = mode == HudMode.Full;
