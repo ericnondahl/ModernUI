@@ -5,7 +5,8 @@ A reply in the ModernUI thread (Mod Releases). Upload `images/staging.jpg` and
 (`demo/ModernUI-staging.mp4`, shared outside the repository).
 
 Then edit the first post so it stays current: the title (ModernUI 0.2.0 – a
-launch-webcast style flight HUD), Version: 0.2.0, the download link
+minimalist replacement for the flight HUD), the opening paragraph (as in `forum-post.md`),
+Version: 0.2.0, the download link
 (https://github.com/ericnondahl/ModernUI/releases/latest), the staging line in "What's in
 it", and `images/flight-v2.jpg` in place of `flight.jpg`.
 

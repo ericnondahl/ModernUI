@@ -10,13 +10,13 @@ others' work (authors, licenses, versions, links).
 
 ---
 
-**Title:** ModernUI 0.1.0 – a launch-webcast style flight HUD
+**Title:** ModernUI 0.1.0 – a minimalist replacement for the flight HUD
 
 **Body:**
 
-ModernUI replaces the stock flight HUD with one in the style of a launch webcast: flat,
-black and white, thin rings and big numbers. Every stock flight gauge has a replacement,
-controls included, and the HUD stays out of the way when nothing needs you.
+ModernUI replaces the whole stock flight HUD, controls included, with a modern, minimal
+one: thin lines and big numbers, no boxes or frames. It stays at the edges of the screen
+and folds away when nothing needs you, so the game's visuals come first.
 
 [flight.jpg]
 
@@ -28,7 +28,7 @@ controls included, and the HUD stays out of the way when nothing needs you.
 - Your crew as little wireframe cats (they blink, and squint when they're unwell), with
   life support, power, radiation, and every vessel's next crew deadline
 - Autopilot, burn control, a map-view burn editor, a target card, EVA controls
-- Three modes on the P key: CLEAN (just the webcast look), FLIGHT (panels fold to one
+- Three modes on the P key: CLEAN (gauges only, no controls), FLIGHT (panels fold to one
   line), FULL
 
 [clean.jpg] [autopilot.jpg] [burn-editor.jpg] [eva.jpg]

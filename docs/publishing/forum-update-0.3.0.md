@@ -3,7 +3,8 @@
 A reply in the ModernUI thread (Mod Releases). Upload `images/flight-v3.jpg` into the post.
 
 Then edit the first post so it stays current: the title (ModernUI 0.3.0 – a
-launch-webcast style flight HUD), Version: 0.3.0, and `images/flight-v3.jpg` in place of
+minimalist replacement for the flight HUD), the opening paragraph (as in `forum-post.md`),
+Version: 0.3.0, and `images/flight-v3.jpg` in place of
 `flight-v2.jpg`.
 
 ---

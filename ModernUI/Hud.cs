@@ -10,7 +10,7 @@ public readonly record struct Ring(Icon Icon, string Label, string Value, string
 public readonly record struct Bar(string Label, string Value, double Fraction, bool Active = true);
 
 /// <summary>
-/// Launch-webcast style band along the bottom of the screen: ring gauges on the left, the
+/// Minimal band along the bottom of the screen: ring gauges on the left, the
 /// T+ clock in the centre, bars for the vehicle's state on the right. White on a soft dark
 /// gradient, no chrome. Sizes are design units (a 1080-high screen); see Canvas.
 ///

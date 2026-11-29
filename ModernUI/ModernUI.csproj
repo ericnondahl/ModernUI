@@ -8,7 +8,7 @@
 
 		<Company></Company>
 		<Authors>ericnondahl</Authors>
-		<Description>A flight HUD in the style of a launch webcast: flat, black and white, replacing every stock flight gauge.</Description>
+		<Description>A complete, minimalist replacement for the stock flight HUD that keeps the game in view.</Description>
 		<Copyright>Copyright (c) 2026 ericnondahl. MIT License.</Copyright>
 	</PropertyGroup>
 
