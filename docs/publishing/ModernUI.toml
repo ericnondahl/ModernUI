@@ -31,6 +31,8 @@ and folds away when nothing needs you, so the game's visuals come first.
   Style part windows).
 - **Fits any window**: full screen, borderless or windowed, down to 4:3 (the HUD gets
   smaller on a narrow window rather than overlapping).
+- **Your size**: 70% to 150% (Mods → ModernUI → Scale). Sizes above 100% need a window
+  wider than 16:9, such as an ultrawide.
 
 Every control does what the stock button does, through the same game code.
 
