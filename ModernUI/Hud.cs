@@ -6,9 +6,12 @@ namespace ModernUI;
 /// <summary>A ring gauge: a number in a thin open ring, filled to Fraction (0..1).</summary>
 public readonly record struct Ring(Icon Icon, string Label, string Value, string Unit, double Fraction);
 
-/// <summary>A bar gauge: a label and value over a thin bar. Inactive bars draw dimmed.</summary>
-/// <summary>A bar at the bottom right. Colour: its fill's, if not the ink (a resource's colour).</summary>
-public readonly record struct Bar(string Label, string Value, double Fraction, bool Active = true, ImColor8? Colour = null);
+/// <summary>
+/// A bar gauge at the bottom right: a label and value over a thin bar. Inactive bars draw
+/// dimmed. Colour: its fill's, if not the ink (a resource's colour). Rate: a small reading
+/// before the value (a resource's flow), if any.
+/// </summary>
+public readonly record struct Bar(string Label, string Value, double Fraction, bool Active = true, ImColor8? Colour = null, string? Rate = null);
 
 /// <summary>
 /// Minimal band along the bottom of the screen: ring gauges on the left, the
@@ -62,6 +65,10 @@ public static class Hud
 	public const float BarStroke = 4;
 	const float BarRowGap = 42;
 	const int MaxPropellantBars = 4;
+	// The bar stack is never taller than five bars (the throttle and four propellants): with
+	// the power bar too, the rows sit closer, so the cards above (autopilot, next burn,
+	// target) keep their room.
+	const float MaxBarsSpan = 4 * BarRowGap;
 
 	public static void Hide()
 	{
@@ -140,12 +147,18 @@ public static class Hud
 			Burns.DrawEditor(c, c.Size.X - Margin, rightColumn, t.Now.Seconds());
 		}
 
+		// Throttle, the propellants, the batteries; each resource with its flow (not in CLEAN).
 		var bars = new List<Bar> { ThrottleBar(t) };
 		foreach (var p in t.Propellants.Take(MaxPropellantBars))
-			bars.Add(new Bar(p.Name, $"{p.Fraction * 100:0}%", p.Fraction, Colour: Theme.Resource(p.Colour, 255)));
+			bars.Add(new Bar(p.Name, $"{p.Fraction * 100:0}%", p.Fraction, Colour: Theme.Resource(p.Colour, 255),
+				Rate: clean ? null : FormatMassRate(p.Rate)));
+		if (t.Power is { } power)
+			bars.Add(new Bar("ELECTRICITY", $"{power.Fraction * 100:0}%", power.Fraction, Colour: Theme.Resource(KSA.Battery.ElectricityColor, 255),
+				Rate: clean ? null : FormatPowerRate(power.Rate)));
 		float right = c.Size.X - Margin;
+		float barGap = Math.Min(BarRowGap, MaxBarsSpan / Math.Max(bars.Count - 1, 1));
 		for (int i = 0; i < bars.Count; i++)
-			DrawBar(c, right, labelsY - (bars.Count - 1 - i) * BarRowGap, bars[i]);
+			DrawBar(c, right, labelsY - (bars.Count - 1 - i) * barGap, bars[i]);
 
 		// The engine deck between the navball and the bars.
 		if (!clean)
@@ -159,7 +172,7 @@ public static class Hud
 
 		// The strip the band's items take, from the tallest (rings or the bar stack) down,
 		// with a little air: the game's console messages fade in above it.
-		float barsTop = labelsY - (bars.Count - 1) * BarRowGap - 16 - SmallSize;
+		float barsTop = labelsY - (bars.Count - 1) * barGap - 16 - SmallSize;
 		ReservedPixels = c.Px(c.Size.Y - Math.Min(Math.Min(centreY - Radius, ballY - NavballRadius), barsTop) + 20);
 	}
 
@@ -291,6 +304,36 @@ public static class Hud
 		< 1e12 => ($"{metres / 1000:N0}", "KM"),
 		_ => ($"{metres / 1.495978707e11:0.00}", "AU"),
 	};
+
+	// A flow, signed: "-12.4 KG/S" draining, "+0.50 KG/S" filling; null when there is none to
+	// show (not measured yet, or it would read as zero). Each step ends where the next one's
+	// rounding starts, so a steady flow doesn't flick between "10.0" and "10".
+	static string? FormatMassRate(double kgPerSecond)
+	{
+		double a = Math.Abs(kgPerSecond);
+		string? magnitude = !double.IsFinite(a) || a < 0.005 ? null : a switch
+		{
+			< 0.995 => $"{a:0.00} KG/S",
+			< 99.95 => $"{a:0.0} KG/S",
+			< 9_999.5 => $"{a:N0} KG/S",
+			_ => $"{a / 1000:0.0} T/S",
+		};
+		return magnitude == null ? null : (kgPerSecond < 0 ? "-" : "+") + magnitude;
+	}
+
+	// The batteries' charge or drain: "-45 W", "+1.2 KW".
+	static string? FormatPowerRate(double watts)
+	{
+		double a = Math.Abs(watts);
+		string? magnitude = !double.IsFinite(a) || a < 0.05 ? null : a switch
+		{
+			< 9.95 => $"{a:0.0} W",
+			< 999.5 => $"{a:0} W",
+			< 999_950 => $"{a / 1000:0.0} KW",
+			_ => $"{a / 1_000_000:0.0} MW",
+		};
+		return magnitude == null ? null : (watts < 0 ? "-" : "+") + magnitude;
+	}
 
 	static string FormatDuration(double seconds)
 	{
@@ -504,7 +547,23 @@ public static class Hud
 		float left = right - BarWidth;
 		float textY = barY - 16;
 		var colour = b.Active ? White : Faint;
-		c.Text(Fonts.Medium, SmallSize, new float2(left, textY), Align.Left, b.Active ? Dim : Faint, b.Label, tracking: Tracking);
+		string label = b.Label;
+		// The rate just before the value: the number bright, its unit small and dim after it,
+		// as the orbit block's heights. A long label shortens rather than running into it.
+		if (b.Rate != null)
+		{
+			int space = b.Rate.LastIndexOf(' ');
+			string number = space > 0 ? b.Rate[..space] : b.Rate, unit = space > 0 ? b.Rate[(space + 1)..] : "";
+			float unitRight = right - c.MeasureText(Fonts.SemiBold, SmallSize + 2, b.Value, tabular: true) - 16;
+			float unitWidth = c.MeasureText(Fonts.Medium, SmallSize - 4, unit, tracking: 1.2f);
+			c.Text(Fonts.Medium, SmallSize - 4, new float2(unitRight, textY + 2), Align.Right, b.Active ? Dim : Faint, unit, tracking: 1.2f);
+			float numberRight = unitRight - unitWidth - 4;
+			c.Text(Fonts.SemiBold, SmallSize, new float2(numberRight, textY + 1), Align.Right, b.Active ? Theme.Ink(235) : Faint,
+				number, tabular: true);
+			float rateLeft = numberRight - c.MeasureText(Fonts.SemiBold, SmallSize, number, tabular: true);
+			label = c.Fit(Fonts.Medium, SmallSize, label, rateLeft - 12 - left, tracking: Tracking);
+		}
+		c.Text(Fonts.Medium, SmallSize, new float2(left, textY), Align.Left, b.Active ? Dim : Faint, label, tracking: Tracking);
 		c.Text(Fonts.SemiBold, SmallSize + 2, new float2(right, textY), Align.Right, colour, b.Value, tabular: true);
 
 		float f = (float)Math.Clamp(b.Fraction, 0.0, 1.0);

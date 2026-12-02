@@ -5,9 +5,16 @@ namespace ModernUI;
 
 /// <summary>
 /// One propellant, summed over every tank on the vehicle. Colour: the game's colour for the
-/// substance (its tank bars'), if it has one.
+/// substance (its tank bars'), if it has one. Rate: kilograms per second of game time,
+/// negative while it drains; NaN until measured (see Rates).
 /// </summary>
-public readonly record struct Propellant(string Name, float Mass, float Fraction, float4? Colour);
+public readonly record struct Propellant(string Name, float Mass, float Fraction, float4? Colour, double Rate);
+
+/// <summary>
+/// The vehicle's batteries, summed as the stock Resources panel's Electricity row. Rate:
+/// watts in (positive) or out (negative) of them; NaN until measured.
+/// </summary>
+public readonly record struct Power(double Fraction, double Rate);
 
 /// <summary>
 /// The numbers the HUD shows, read once per frame. Keeping game-API calls in this one
@@ -26,6 +33,8 @@ public readonly record struct Telemetry(
 	float Throttle,
 	bool EnginesOn,
 	IReadOnlyList<Propellant> Propellants,
+	/// <summary>Null on a vehicle without batteries.</summary>
+	Power? Power,
 	NavballState Navball,
 	/// <summary>Delta-v left and thrust-to-weight, as the stock engine gauge shows them.</summary>
 	double DeltaV,
@@ -57,6 +66,7 @@ public readonly record struct Telemetry(
 		double atmosphere = Math.Max(vehicle.PhysicsEnvironment.AtmosphereRadius.Value() - meanRadius, 0);
 
 		var (missionSeconds, beforeLiftoff) = MissionClock.Update(vehicle);
+		Rates.BeginFrame(vehicle.Id);
 
 		return new Telemetry(
 			VehicleId: vehicle.Id,
@@ -69,6 +79,7 @@ public readonly record struct Telemetry(
 			Throttle: vehicle.GetManualThrottle(),
 			EnginesOn: vehicle.IsAnyEngineActive(),
 			Propellants: ReadPropellants(vehicle.Parts),
+			Power: ReadPower(vehicle.Parts),
 			Navball: NavballState.Read(vehicle),
 			DeltaV: vehicle.NavBallData.DeltaV,
 			TotalDeltaV: vehicle.Parts.PerformanceSequences.TotalDeltaV,
@@ -130,10 +141,96 @@ public readonly record struct Telemetry(
 		foreach (var (phase, sum) in Sums)
 			if (sum.Capacity > 0)
 				result.Add(new Propellant(phase.Substance.ShortName.ToUpperInvariant(), sum.Mass,
-					Math.Clamp(sum.Stored / sum.Capacity, 0, 1), phase.Substance.UiColor));
+					Math.Clamp(sum.Stored / sum.Capacity, 0, 1), phase.Substance.UiColor,
+					Rates.Measure(phase, sum.Mass, sum.Capacity)));
 		// The biggest tanks first: the main propellants before RCS and the like.
 		result.Sort((a, b) => b.Mass.CompareTo(a.Mass));
 		return result;
+	}
+
+	/// <summary>Battery charge and capacity, in joules, summed over the vehicle as ResourcesPanel.Gather sums them.</summary>
+	public static (double Charge, double Capacity, bool Any) ReadBatteries(PartTree parts)
+	{
+		double charge = 0, capacity = 0;
+		bool any = false;
+		var batteries = parts.Batteries.ModulesAndStates.GetEnumerator();
+		while (batteries.MoveNext())
+		{
+			any = true;
+			charge += batteries.Current.State.Charge.Value();
+			capacity += batteries.Current.Module.MaximumCapacity.Value();
+		}
+		return (charge, capacity, any);
+	}
+
+	static readonly object Electricity = new();
+
+	static Power? ReadPower(PartTree parts)
+	{
+		var (charge, capacity, any) = ReadBatteries(parts);
+		if (!any || capacity <= 0)
+			return null;
+		return new Power(Math.Clamp(charge / capacity, 0, 1), Rates.Measure(Electricity, charge, capacity));
+	}
+}
+
+/// <summary>
+/// How fast each stored amount (a propellant's mass, the batteries' charge) is changing, per
+/// second of game time: the change across the last second or so of real time, so it reads
+/// steadily at 1x and at any warp, and holds its last value while paused. A change in what
+/// holds it (a stage dropped, a vessel docked: its capacity changed) starts that one over
+/// rather than reading as a flow, as does another vehicle or the clock going back.
+/// </summary>
+static class Rates
+{
+	const double Window = 1.0;      // seconds of real time measured across
+	const double MinSpan = 0.25;    // real seconds of samples before the first reading
+
+	sealed class Track
+	{
+		public readonly Queue<(double Real, double Game, double Amount)> Samples = new();
+		public double Capacity;
+		public double Rate = double.NaN;
+	}
+
+	static readonly Dictionary<object, Track> Tracks = [];
+	static string? _vehicle;
+	static double _game = double.NegativeInfinity;
+	static double _real;
+
+	public static void BeginFrame(string vehicle)
+	{
+		double game = Universe.GetElapsedSeconds();
+		if (vehicle != _vehicle || game < _game)
+		{
+			Tracks.Clear();
+			_vehicle = vehicle;
+		}
+		_game = game;
+		_real = Environment.TickCount64 / 1000.0;
+	}
+
+	/// <summary>The amount's rate of change per game second; NaN until there is enough to tell.</summary>
+	public static double Measure(object key, double amount, double capacity)
+	{
+		if (!Tracks.TryGetValue(key, out var track))
+			Tracks[key] = track = new Track();
+		if (track.Capacity != capacity)
+		{
+			track.Samples.Clear();
+			track.Capacity = capacity;
+			track.Rate = double.NaN;
+		}
+		var samples = track.Samples;
+		samples.Enqueue((_real, _game, amount));
+		// Keep one sample at least a window old, to measure from.
+		while (samples.Count > 2 && _real - samples.ElementAt(1).Real >= Window)
+			samples.Dequeue();
+		var (real, game, from) = samples.Peek();
+		double span = _game - game;
+		if (_real - real >= MinSpan && span > 0)
+			track.Rate = (amount - from) / span;
+		return track.Rate;
 	}
 }
 

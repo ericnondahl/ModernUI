@@ -18,9 +18,9 @@ away when nothing needs you, so the game's visuals come first.
 |---|---|
 | Bottom left | Speed and altitude rings (speed fills towards orbital speed; altitude towards the top of the atmosphere, then round heights); apoapsis and periapsis, time to each, warp to each |
 | Bottom centre | A line-drawn navball with every marker; heading, pitch, roll and their rates; speed in the navball's frame; the frame (STAR SURF ORBT OVEL TGT BURN) |
-| Bottom right | Delta-v, TWR, next stage; IGNITE, SHUTDOWN, STAGE, RCS (on EVA: DIRECT, VIEW, RCS, MANUAL, RATE); throttle and propellant bars |
+| Bottom right | Delta-v, TWR, next stage; IGNITE, SHUTDOWN, STAGE, RCS (on EVA: DIRECT, VIEW, RCS, MANUAL, RATE); throttle, propellant and ELECTRICITY (battery) bars, each resource with how fast it is draining or filling (KG/S, W) |
 | Top centre | T+ from liftoff, universal time, warp; a near crew deadline and BACK TO the vessel you switched from, only when they apply |
-| Top left | Staging: each stage's delta-v, TWR, Isp, burn time, ATM/VAC, and what it fires (engines with their fuel, decouplers, parachutes; hover one to light its parts). Drag an action to another stage, or a stage by its name to reorder; a long list scrolls. Crew as wireframe cats (they blink; they squint when unwell), doses, EVA and MOVE; power, life support, radiation; every vessel's next crew deadline |
+| Top left | Staging: each stage's delta-v, TWR, Isp, burn time, ATM/VAC, and what it fires (engines with their fuel, decouplers, parachutes; hover one to light its parts). Drag an action to another stage, or a stage by its name to reorder; a long list scrolls. Crew as wireframe cats (they blink; they squint when unwell), doses, EVA and MOVE; electricity, life support, radiation; every vessel's next crew deadline |
 | Top right | Autopilot: every mode, hold, target, thrust mode, profile and roll. When they apply: the next burn, the target, and in map view the burn editor |
 
 ![Staging: hover an action to see it on the rocket, drag it to another stage, drag a stage to reorder](images/staging.jpg)
@@ -39,7 +39,7 @@ is the game's own, unchanged.
 
 Press **P** to cycle them, or pick one in **Mods → ModernUI → Mode** in the game's menu bar.
 
-- **CLEAN**: the bare minimum. Rings, navball, throttle and propellant bars, T+. No controls.
+- **CLEAN**: the bare minimum. Rings, navball, throttle, propellant and electricity bars (without their rates), T+. No controls.
 - **FLIGHT** (default): everything; staging, crew and autopilot are short headers that
   open on a click (closed, staging still shows what the next stage fires), and the burn and target cards appear only when they apply.
 - **FULL**: everything, every panel open.
@@ -58,8 +58,8 @@ Everything is under **Mods → ModernUI** in the game's menu bar:
 - **Hide stock gauges**: untick it to keep the stock gauges alongside the HUD.
 - **Section icons**: the small icons before each section's label (speed, staging, crew,
   autopilot...).
-- **Resource colours**: tick it to draw the propellant and tank bars in the game's colour for
-  each resource (hydrogen blue, NTO red, MMH orange...) instead of the HUD's colour.
+- **Resource colours**: tick it to draw the propellant, electricity and tank bars in the game's colour for
+  each resource (hydrogen blue, NTO red, MMH orange, electricity yellow...) instead of the HUD's colour.
 - **Style part windows**: untick it to have the part window and part menu drawn as the
   game draws them.
 
