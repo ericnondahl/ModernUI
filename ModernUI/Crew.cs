@@ -54,9 +54,9 @@ public static class Crew
 		var forecast = v.LifeSupportForecast;
 		bool worried = lifeSupport && forecast.Kittens > 0 && forecast.Level != LifeSupportLevel.Ok;
 
-		// Systems: power, life support, radiation; and what's wrong, for the closed card.
+		// Systems: electricity, life support, radiation; and what's wrong, for the closed card.
 		var (powerText, powerFraction) = Power(v);
-		var systems = new List<(string Label, string Value, bool Alert)> { ("POWER", powerText, powerFraction < 0.2) };
+		var systems = new List<(string Label, string Value, bool Alert)> { ("ELECTRICITY", powerText, powerFraction < 0.2) };
 		if (lifeSupport && forecast.Kittens > 0)
 		{
 			systems.Add(("AIR", Remaining(forecast.AirRemaining, now), forecast.GetSupplyLevel(forecast.AirRemaining) != LifeSupportLevel.Ok));
@@ -279,13 +279,7 @@ public static class Crew
 	// Battery charge, as ResourcesPanel sums it.
 	static (string Text, double Fraction) Power(Vehicle v)
 	{
-		double charge = 0, capacity = 0;
-		var batteries = v.Parts.Batteries.ModulesAndStates.GetEnumerator();
-		while (batteries.MoveNext())
-		{
-			charge += batteries.Current.State.Charge.Value();
-			capacity += batteries.Current.Module.MaximumCapacity.Value();
-		}
+		var (charge, capacity, _) = Telemetry.ReadBatteries(v.Parts);
 		return capacity > 0 ? ($"{charge / capacity * 100:0}%", charge / capacity) : ("—", 1);
 	}
 
