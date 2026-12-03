@@ -5,7 +5,7 @@ It replaces every stock flight gauge, controls included, with a modern, minimal 
 lines and big numbers, no boxes or frames. It stays at the edges of the screen and folds
 away when nothing needs you, so the game's visuals come first.
 
-![ModernUI in flight](images/flight-v3.jpg)
+![ModernUI in flight](images/flight-v4.jpg)
 
 | | |
 |---|---|
