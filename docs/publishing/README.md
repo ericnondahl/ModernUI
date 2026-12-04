@@ -68,7 +68,8 @@ HUD. A fix that changes nothing on screen doesn't.
    request; it merges by itself once the checks pass. Once it has merged, the replaced
    image files can be deleted.
 6. **Forums:** reply in the thread with what's new (a draft such as
-   `forum-update-0.2.0.md`), and update the first post's title and version.
+   `forum-update-0.6.0.md`; git ignores the `forum-*.md` drafts), and update the first
+   post's title and version.
 
 ## Listing it the first time
 

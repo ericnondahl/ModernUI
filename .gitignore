@@ -8,3 +8,6 @@ Directory.Build.local.props
 screenshots/
 demo/
 dist/
+
+# Forum post drafts: written and posted by hand, not part of the repo.
+docs/publishing/forum-*.md
