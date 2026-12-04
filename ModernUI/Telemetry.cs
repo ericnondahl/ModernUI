@@ -23,7 +23,14 @@ public readonly record struct Power(double Fraction, double Rate);
 public readonly record struct Telemetry(
 	string VehicleId,
 	double SurfaceSpeed,
-	double AltitudeAsl,
+	/// <summary>
+	/// Altitude as the stock gauge shows it (Vehicle.NavBallData.Altitude): above the ground
+	/// or sea, whichever is higher, in the surface frame; above the body's mean radius in every
+	/// other frame.
+	/// </summary>
+	double Altitude,
+	/// <summary>Whether Altitude is above the ground (the surface frame) rather than the mean radius.</summary>
+	bool AltitudeAboveGround,
 	/// <summary>Circular orbital speed at the vehicle's distance from its body's centre.</summary>
 	double OrbitalSpeedHere,
 	/// <summary>Height of the body's atmosphere above its mean radius; 0 without one.</summary>
@@ -71,7 +78,8 @@ public readonly record struct Telemetry(
 		return new Telemetry(
 			VehicleId: vehicle.Id,
 			SurfaceSpeed: surfaceVelocity.Length(),
-			AltitudeAsl: vehicle.GetBarometricAltitude(),
+			Altitude: vehicle.NavBallData.Altitude,
+			AltitudeAboveGround: vehicle.NavBallData.Frame == VehicleReferenceFrame.EnuBody,
 			OrbitalSpeedHere: circular,
 			AtmosphereHeight: atmosphere,
 			MissionSeconds: missionSeconds,

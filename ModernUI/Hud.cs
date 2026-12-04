@@ -348,10 +348,11 @@ public static class Hud
 		new(Icon.Speed, "SPEED", $"{t.SurfaceSpeed:0}", "M/S", t.SurfaceSpeed / t.OrbitalSpeedHere);
 
 	// Altitude fills towards the top of the atmosphere while inside it, then against the
-	// next round height above it.
+	// next round height above it. It follows the stock gauge: above the ground in the surface
+	// frame (labelled RADAR ALT), above sea level in the others.
 	static Ring AltitudeRing(Telemetry t)
 	{
-		double alt = Math.Max(t.AltitudeAsl, 0);
+		double alt = Math.Max(t.Altitude, 0);
 		double full = t.AtmosphereHeight > 0 && alt < t.AtmosphereHeight ? t.AtmosphereHeight : NiceCeiling(alt, 100_000);
 		var (value, unit) = alt switch
 		{
@@ -359,7 +360,7 @@ public static class Hud
 			< 10_000_000 => ($"{alt / 1000:0.0}", "KM"),
 			_ => ($"{alt / 1000:0}", "KM"),
 		};
-		return new(Icon.Altitude, "ALTITUDE", value, unit, alt / full);
+		return new(Icon.Altitude, t.AltitudeAboveGround ? "RADAR ALT" : "ALTITUDE", value, unit, alt / full);
 	}
 
 	static Bar ThrottleBar(Telemetry t) => t.EnginesOn
