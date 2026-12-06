@@ -7,10 +7,15 @@ away when nothing needs you, so the game's visuals come first.
 
 ![ModernUI in flight](images/flight-v4.jpg)
 
+![A kitten on the Moon beside its capsule, with Earth over the horizon](images/moon-eva.jpg)
+
+![A capsule in orbit around Saturn, the rings behind it](images/saturn.jpg)
+
+![Morning in Hellas Planitia on Mars](images/mars.jpg)
+
 | | |
 |---|---|
 | ![Ascent in CLEAN mode](images/clean.jpg) | ![Autopilot in orbit](images/autopilot.jpg) |
-| ![Burn editor in map view](images/burn-editor.jpg) | ![EVA](images/eva.jpg) |
 
 ## What's on screen
 
