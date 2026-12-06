@@ -15,7 +15,8 @@
 #
 # Env: KSA_INSTANCE (Borea instance name or id; default: the one Directory.Build.local.props
 # builds into), KSA_VEHICLE (vehicle save for
-# flight), KSA_SITE (launch site, default "CCSFS LC-39A"), KSA_DEVBRIDGE_PORT (default 7878),
+# flight), KSA_SITE (launch site, default "CCSFS LC-39A"), KSA_TIME (the new game's clock in seconds,
+# for the time of day; default 0), KSA_DEVBRIDGE_PORT (default 7878),
 # KSA_WINDOW (window size such as 1600x900, centred; default half the screen).
 set -euo pipefail
 
@@ -148,7 +149,7 @@ case "$cmd" in
     # With KSA_VEHICLE (a vehicle save): a new game and that vehicle on KSA_SITE's pad.
     # Without: the vehicle the game starts with (a rocket in orbit, in a Testing game).
     if [[ -n ${KSA_VEHICLE:-} ]]; then
-      call newgame >/dev/null
+      call newgame --data-urlencode "t=${KSA_TIME:-0}" >/dev/null
       call wait --data-urlencode frames=30 >/dev/null
       call launch --data-urlencode "vehicle=$KSA_VEHICLE" --data-urlencode "site=$SITE"
     fi
