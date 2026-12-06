@@ -21,7 +21,7 @@ public static class Commands
 			["/status"] = "frame, flight state, controlled vehicle, altitude, speed",
 			["/screenshot?path=<png>"] = "PNG of the next frame, UI included (Mac port only); path optional",
 			["/vehicles"] = "vehicle save names, for /launch",
-			["/newgame"] = "a fresh world: clock at zero, no vehicles",
+			["/newgame?t=<s>"] = "a fresh world: clock at t seconds (default zero; sets the time of day), no vehicles",
 			["/launch?vehicle=<save>&site=<id>&id=<name>"] = "put a vehicle save on a launch site of the home body and control it, e.g. site=CCSFS LC-39A; id names it (default: the save's name)",
 			["/fly?alt=<m>&speed=<m/s>"] = "teleport the controlled vehicle onto a vertical climb through that altitude; without speed, a circular orbit",
 			["/console?cmd=<line>"] = "run a game console command (simspeed, refill, loadvehicle, control, exit, ...) and return its output",
@@ -36,6 +36,12 @@ public static class Commands
 			["/target?id=<vehicle or body>"] = "set the controlled vehicle's target (empty id clears it)",
 			["/key?name=<ImGuiKey>"] = "press and release a key through ImGui (P cycles the HUD's modes)",
 			["/camera?mode=Orbit|Map|Free|IVA|Fixed"] = "switch the view (map view, flight view...)",
+			["/land?body=<id>&lat=<deg>&lon=<deg>"] = "put the controlled vehicle on a body's surface (Luna, Mars...), through the game's teleport",
+			["/spot?body=<id>&lat=<deg>&sunel=<deg>&look=<id>"] = "longitudes at that latitude where the sun stands sunel degrees high, rising and setting; look: how high another body stands there (Earth from Luna)",
+			["/orbit?body=<id>&alt=<m>&lat=<deg>&phase=<deg>"] = "the controlled vehicle on a circular orbit round any body, going east; phase: degrees from the point under the sun (0 noon, 180 midnight); lat: inclination",
+			["/photo?menubar=0|1&labels=0|1"] = "for screenshots: hide (0) or show the game's menu bar, and the names of places on the ground",
+			["/simspeed?x=<speed>"] = "the simulation's speed (0 pauses it), without the console's log line on screen",
+			["/orbitcam?az=<rad>&el=<rad>&dist=<power>&fov=<deg>"] = "the flight camera around the vehicle (any of them; none: where it is), without the console's log line on screen",
 			["/ui?show=0|1"] = "hide or show the game's whole UI (mods' too)",
 			["/fault?at=draw|button|glitch|reset"] = "make ModernUI throw once, to test its failsafe: draw, button (a missing method, as after a game update: the HUD switches off), glitch (an ordinary error: one frame skipped); reset turns it back on; without at, its failsafe state",
 			["/windowpos?x=<x>&y=<y>"] = "pretend the game window's top left is at (x, y) on the desktop, as on Windows in windowed mode (the Mac port says (0, 0) wherever it is): ImGui's main viewport and the mouse move there; drawing and clicks behave as on Windows, drags don't; (0, 0) puts it back",
@@ -128,12 +134,13 @@ public static class Commands
 
 	// ---- world ---------------------------------------------------------------------------
 
-	// The benchmark's World.NewWorld: a new game's world, its clock at the start, no vehicles.
-	public static object? NewGame()
+	// The benchmark's World.NewWorld: a new game's world, its clock at t seconds (the time
+	// of day, for lighting), no vehicles.
+	public static object? NewGame(double t)
 	{
 		JobSystems.WaitAll();
 		var fresh = UniverseData.Create();
-		fresh.GameTime = new UniverseTimeReference(UniverseTime.Zero);
+		fresh.GameTime = new UniverseTimeReference(new UniverseTime(t));
 		foreach (var system in fresh.CelestialSystems)
 		{
 			system.Vehicles.Clear();

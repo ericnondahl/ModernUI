@@ -28,6 +28,7 @@ public class Bridge
 	{
 		_harmony = new HarmonyLib.Harmony("DevBridge");
 		SyntheticMouse.Patch(_harmony);
+		Photo.Patch(_harmony);
 		var port = int.TryParse(Environment.GetEnvironmentVariable("KSA_DEVBRIDGE_PORT"), out var p) ? p : 7878;
 		try
 		{
@@ -93,13 +94,14 @@ public class Bridge
 		{
 			var query = context.Request.QueryString;
 			string Arg(string name) => query[name] ?? throw new ArgumentException($"missing ?{name}=");
+			double? Num(string name) => double.TryParse(query[name], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var v) ? v : null;
 			body = context.Request.Url!.AbsolutePath.TrimEnd('/') switch
 			{
 				"" or "/help" => Commands.Help,
 				"/status" => await OnGameThread(Commands.Status),
 				"/screenshot" => await Commands.Screenshot(query["path"]),
 				"/vehicles" => await OnGameThread(Commands.VehicleSaveNames),
-				"/newgame" => await OnGameThread(Commands.NewGame),
+				"/newgame" => await OnGameThread(() => Commands.NewGame(double.TryParse(query["t"], out var t0) ? t0 : 0)),
 				"/launch" => await OnGameThread(() => Commands.Launch(Arg("vehicle"), Arg("site"), query["id"])),
 				"/fly" => await OnGameThread(() => Commands.Fly(double.Parse(Arg("alt")), query["speed"] is { } s ? double.Parse(s) : null)),
 				"/windowpos" => await OnGameThread(() => Commands.WindowPos(int.Parse(Arg("x")), int.Parse(Arg("y")))),
@@ -117,6 +119,12 @@ public class Bridge
 				"/set" => await OnGameThread(() => Commands.SetEnum(Arg("enum"), Arg("value"))),
 				"/console" => await Commands.Console(Arg("cmd")),
 				"/partwindow" => await OnGameThread(() => Commands.PartWindow(query["part"], query["open"] != "0", query["menu"] == "1")),
+				"/land" => await OnGameThread(() => Places.Land(Arg("body"), Num("lat") ?? 0, Num("lon") ?? 0)),
+				"/spot" => await OnGameThread(() => Places.Spot(Arg("body"), Num("lat") ?? 0, Num("sunel") ?? 5, query["look"])),
+				"/orbit" => await OnGameThread(() => Places.Orbit(Arg("body"), Num("alt") ?? throw new ArgumentException("missing ?alt="), Num("lat") ?? 0, Num("phase") ?? 0)),
+				"/photo" => await OnGameThread(() => Photo.Set(query["menubar"], query["labels"])),
+				"/simspeed" => await OnGameThread(() => Photo.SimSpeed(Num("x") ?? throw new ArgumentException("missing ?x="))),
+				"/orbitcam" => await OnGameThread(() => Photo.OrbitCamera(Num("az"), Num("el"), Num("dist"), Num("fov"))),
 				"/ui" =>await OnGameThread(() => Commands.ShowUi(Arg("show") != "0")),
 				"/fault" => await OnGameThread(() => Faults.Run(query["at"])),
 				"/wait" => await Commands.WaitFrames(int.TryParse(query["frames"], out var n) ? n : 60),

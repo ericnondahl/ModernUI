@@ -127,6 +127,57 @@ scripts/dev.sh call set --data-urlencode enum=FlightComputerAttitudeTrackTarget 
                                           # flight computer settings, as the stock buttons set them
 ```
 
+**Hero shots:** the lighting comes from the clock. `KSA_TIME=<s>` starts the new game
+(`flight` with `KSA_VEHICLE`) at that time: about 6700 s is dusk at the Cape, and an orbit
+flown from there (`flight 220000`) reaches the sunset over the limb at about 7060 s. A
+given start time gives the same frame every time. The commands below do it without the
+console's log line showing on screen:
+
+```sh
+scripts/dev.sh call photo --data-urlencode menubar=0 --data-urlencode labels=0  # no menu bar, no place names
+scripts/dev.sh call simspeed --data-urlencode x=0     # pause to set up a shot (x=1 again to shoot:
+                                                      # paused, the game shows "Simulation paused")
+scripts/dev.sh call orbitcam --data-urlencode az=3.95 --data-urlencode el=-0.12 --data-urlencode dist=2.4
+                                          # the camera around the vehicle: radians, and distancePower
+                                          # (zoom eases in over a few running frames); fov=<deg>
+                                          # narrows the lens (default 50). On a surface, dist is
+                                          # roughly metres: 8-20, not 2-3
+scripts/dev.sh call land --data-urlencode body=Luna --data-urlencode lat=-64 --data-urlencode lon=-51.5
+                                          # the controlled vehicle on another body's surface
+scripts/dev.sh call spot --data-urlencode body=Luna --data-urlencode lat=-64 --data-urlencode sunel=6 --data-urlencode look=Earth
+                                          # where on that latitude the sun stands 6° high, and how
+                                          # high Earth stands there: pick a spot for /land
+scripts/dev.sh call orbit --data-urlencode body=Saturn --data-urlencode alt=300000000 --data-urlencode lat=-25 --data-urlencode phase=35
+                                          # a circular orbit round any body; phase: degrees from
+                                          # the point under the sun; lat: above or below the rings
+```
+
+The game ships one rocket (`Rocket`; `Gemini7` is the same design) and EVA kittens
+(`Hunter`, `Banjo`, `Polaris`). For other shapes, stage the rocket down in orbit (STAGE,
+then SHUTDOWN, until `nextStage` is 4: the capsule alone; `scripts/photo.sh capsule <t>`
+does it). A kitten steps out with the
+HUD's `EVA Test Kitten 1` button; a `/land` a few metres from the capsule
+(lat ± 0.00005°) puts it on its feet beside it. Moon shots: an Earth that isn't a thin
+crescent needs a start time near new moon (`KSA_TIME=1354400`).
+
+A 1600x900 window (`KSA_WINDOW=1600x900 scripts/dev.sh restart`) gives 3200x1784 shots;
+crop to 3172x1784 for 16:9.
+
+`scripts/photo.sh` wraps the steps above: `clean` (no menu bar or labels), `mode Flight`,
+`advance <t>` (run the clock to t, then pause), `shoot <name>` (a screenshot without the
+"paused" overlay), `sweep` (several camera angles and a contact sheet to choose from),
+`capsule <t>`, and `export <png> <jpg>` (the 16:9 crop at 2560x1440). Run it with no
+arguments for the details. For example, a Saturn shot:
+
+```sh
+KSA_WINDOW=1600x900 scripts/dev.sh restart
+scripts/photo.sh capsule 80000
+scripts/dev.sh call orbit --data-urlencode body=Saturn --data-urlencode alt=300000000 --data-urlencode lat=-25 --data-urlencode phase=35
+FOV=40 scripts/photo.sh sweep saturn 3 "- 0.5 0.1 2" "- 2.4 -0.2 2.2" "- 4 0.3 2.6"
+scripts/photo.sh export screenshots/saturn-1-<time>.png images/saturn-v2.jpg
+scripts/dev.sh quit
+```
+
 - **Screenshots** use the Mac port's driver (`ksaMtlScreenshot`): the frame as presented,
   HUD included. Each one gets a new file name. Takes about 0.2 s.
 - **World commands** (`newgame`, `launch`, `fly`) are adapted from the port's benchmark
