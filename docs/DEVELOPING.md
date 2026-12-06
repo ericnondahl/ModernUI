@@ -154,13 +154,29 @@ scripts/dev.sh call orbit --data-urlencode body=Saturn --data-urlencode alt=3000
 
 The game ships one rocket (`Rocket`; `Gemini7` is the same design) and EVA kittens
 (`Hunter`, `Banjo`, `Polaris`). For other shapes, stage the rocket down in orbit (STAGE,
-then SHUTDOWN, until `nextStage` is 4: the capsule alone). A kitten steps out with the
+then SHUTDOWN, until `nextStage` is 4: the capsule alone; `scripts/photo.sh capsule <t>`
+does it). A kitten steps out with the
 HUD's `EVA Test Kitten 1` button; a `/land` a few metres from the capsule
 (lat ± 0.00005°) puts it on its feet beside it. Moon shots: an Earth that isn't a thin
 crescent needs a start time near new moon (`KSA_TIME=1354400`).
 
 A 1600x900 window (`KSA_WINDOW=1600x900 scripts/dev.sh restart`) gives 3200x1784 shots;
 crop to 3172x1784 for 16:9.
+
+`scripts/photo.sh` wraps the steps above: `clean` (no menu bar or labels), `mode Flight`,
+`advance <t>` (run the clock to t, then pause), `shoot <name>` (a screenshot without the
+"paused" overlay), `sweep` (several camera angles and a contact sheet to choose from),
+`capsule <t>`, and `export <png> <jpg>` (the 16:9 crop at 2560x1440). Run it with no
+arguments for the details. For example, a Saturn shot:
+
+```sh
+KSA_WINDOW=1600x900 scripts/dev.sh restart
+scripts/photo.sh capsule 80000
+scripts/dev.sh call orbit --data-urlencode body=Saturn --data-urlencode alt=300000000 --data-urlencode lat=-25 --data-urlencode phase=35
+FOV=40 scripts/photo.sh sweep saturn 3 "- 0.5 0.1 2" "- 2.4 -0.2 2.2" "- 4 0.3 2.6"
+scripts/photo.sh export screenshots/saturn-1-<time>.png images/saturn-v2.jpg
+scripts/dev.sh quit
+```
 
 - **Screenshots** use the Mac port's driver (`ksaMtlScreenshot`): the frame as presented,
   HUD included. Each one gets a new file name. Takes about 0.2 s.
