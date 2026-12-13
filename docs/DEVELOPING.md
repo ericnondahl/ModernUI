@@ -70,8 +70,8 @@ release zip.
 ## Setup on a Mac (the Mac port and Borea)
 
 1. Game: download the **Linux** build from https://ksa.ahwoo.com into `~/Downloads`, then
-   run `./port.sh` in `~/Downloads/ksa-macos-port`. That makes
-   `~/Applications/Kitten Space Agency.app`.
+   run `./port.sh` in `~/ksa-macos-port` (the port's release zip, unzipped; keep it out of
+   Downloads). That makes `~/Applications/Kitten Space Agency.app`.
 2. Mod loader: install [Borea](https://github.com/KSAModding/Borea), create an instance,
    and install StarMap in it.
 3. Paths: copy `Directory.Build.local.props.example` to `Directory.Build.local.props`
@@ -212,8 +212,8 @@ KSA is in pre-alpha, and each build can rename or move what ModernUI reads. For 
 build (a daily scheduled check reports one):
 
 1. **Get it running:** download the Linux build from https://ksa.ahwoo.com into
-   `~/Downloads`; run `./port.sh --update` in `~/Downloads/ksa-macos-port` (once a port
-   release names the build). Then `scripts/dev.sh restart` must build and start cleanly.
+   `~/Downloads`; run `./port.sh --update` in `~/ksa-macos-port` (once a port release
+   names the build). Then `scripts/dev.sh restart` must build and start cleanly.
 2. **What changed:** each build ships its changelog (the text posted in the Discord
    `#version-history` channel) as `Content/Versions/v<year>.<month>.X.<build>.json`, with
    one entry per commit. Read it from the tarball, or the same path under

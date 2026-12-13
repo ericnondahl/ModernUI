@@ -113,6 +113,8 @@ public static class Hud
 		if (!clean)
 		{
 			DrawAttitude(c, new float2(c.Size.X / 2, ballY), ball);
+			// The signal home, under the roll, opposite the frame speed under the pitch.
+			Comms.Draw(c, new float2(c.Size.X / 2 + NavballRadius + 12, ballY + 34), vehicle);
 			DrawFrames(c, c.Size.X / 2, labelsY, t, vehicle);
 		}
 
@@ -164,9 +166,12 @@ public static class Hud
 		if (!clean)
 			DrawEngine(c, (ballRight + right - BarWidth) / 2, centreY, labelsY, t, vehicle);
 
-		// Over everything: a staging drag in progress, a staging chip's caption.
+		// Over everything: a staging drag in progress, a staging chip's caption, the comms details.
 		if (!clean)
+		{
 			Staging.DrawOverlay(c);
+			Comms.DrawOverlay(c);
+		}
 
 		Controls.EndFrame();
 
@@ -257,7 +262,8 @@ public static class Hud
 			GameActions.Apply(v, ignite);
 		if (Controls.Button(c, "SHUTDOWN", "SHUTDOWN", Min(1), Max(1), false, GameActions.IsDisabled(v, shutdown)))
 			GameActions.Apply(v, shutdown);
-		if (Controls.Button(c, "STAGE", "STAGE", Min(2), Max(2), false, t.NextStage < 0))
+		// Staging needs full control, as the stock key: no signal (KSA 2026.12.7) or no control greys it.
+		if (Controls.Button(c, "STAGE", "STAGE", Min(2), Max(2), false, t.NextStage < 0 || !Comms.FullControl(v)))
 			GameActions.ActivateNextStage(v);
 		if (Controls.Button(c, "RCS", "RCS", Min(3), Max(3), GameActions.IsOn(v, rcs), GameActions.IsDisabled(v, rcs)))
 			GameActions.Apply(v, rcs, toggle: true);

@@ -424,10 +424,21 @@ static class PartWindowScope
 }
 
 /// <summary>The part window's frame and title (see PartWindowStyle).</summary>
-[HarmonyPatch(typeof(ConsoleStyle), "BeginWindowCore")]
+[HarmonyPatch]
 static class PartWindowFrame
 {
 	static bool _broken;
+
+	/// <summary>
+	/// The BeginWindowCore that draws the window. KSA 2026.12.7 added a longer overload
+	/// (with a collapse button) that the shorter one calls, so the longest is the one
+	/// every window goes through once.
+	/// </summary>
+	static MethodBase TargetMethod() =>
+		AccessTools.GetDeclaredMethods(typeof(ConsoleStyle))
+			.Where(m => m.Name == "BeginWindowCore")
+			.OrderByDescending(m => m.GetParameters().Length)
+			.First();
 
 	static void Prefix()
 	{

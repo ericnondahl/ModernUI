@@ -22,7 +22,7 @@ away when nothing needs you, so the game's visuals come first.
 | Where | What |
 |---|---|
 | Bottom left | Speed and altitude rings (speed fills towards orbital speed; altitude towards the top of the atmosphere, then round heights); apoapsis and periapsis, time to each, warp to each |
-| Bottom centre | A line-drawn navball with every marker; heading, pitch, roll and their rates; speed in the navball's frame; the frame (STAR SURF ORBT OVEL TGT BURN) |
+| Bottom centre | A line-drawn navball with every marker; heading, pitch, roll and their rates; speed in the navball's frame; the frame (STAR SURF ORBT OVEL TGT BURN); COMMS, the signal home (LINK, RELAY or NO SIGNAL; hover it for the station, relay or reason, and what control is left), while the save's Require Signal rule is on |
 | Bottom right | Delta-v, TWR, next stage; IGNITE, SHUTDOWN, STAGE, RCS (on EVA: DIRECT, VIEW, RCS, MANUAL, RATE); throttle, propellant and ELECTRICITY (battery) bars, each resource with how fast it is draining or filling (KG/S, W) |
 | Top centre | T+ from liftoff, universal time, warp; a near crew deadline and BACK TO the vessel you switched from, only when they apply |
 | Top left | Staging: each stage's delta-v, TWR, Isp, burn time, ATM/VAC, and what it fires (engines with their fuel, decouplers, parachutes; hover one to light its parts). Drag an action to another stage, or a stage by its name to reorder; a long list scrolls. Crew as wireframe cats (they blink; they squint when unwell), doses, EVA and MOVE; electricity, life support, radiation; every vessel's next crew deadline |
@@ -99,7 +99,7 @@ profile folder, so updating the mod keeps them.
 
 ## Compatibility
 
-- Built for KSA **2026.11.25.5949** with StarMap **0.5.4**. KSA is in pre-alpha and code
+- Built for KSA **2026.12.7.6067** with StarMap **0.5.4**. KSA is in pre-alpha and code
   mods reach into the game's internals, so a game update can break ModernUI until it is
   updated. If one does, ModernUI switches itself off and the stock HUD comes back; the
   Mods menu says so, and `logs/console.log` has the details (please report them).

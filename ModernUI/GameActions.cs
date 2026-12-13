@@ -28,13 +28,24 @@ public static class GameActions
 
 	// ---- staging: the stock key (Space, on release) ------------------------------------
 
-	public static void ActivateNextStage(Vehicle v) =>
+	/// <summary>
+	/// Stages as the stock key does. The game checks the key's lockout (no control, and since
+	/// KSA 2026.12.7 no signal) when the key is pressed, before it queues the stage, so it is
+	/// checked here too, with the game's alert.
+	/// </summary>
+	public static void ActivateNextStage(Vehicle v)
+	{
+		var lockout = Vehicle.ControlsLockout.Create(Universe.GetSimulationSpeed(), v.FlightComputer.AttitudeMode,
+			v.FlightComputer.BurnMode, v.Authority);
+		if (lockout.AlertIfNoFullControl("staging"))
+			return;
 		InputEvents.VehicleInputBuffer.Add(new InputEvents.VehicleInputData
 		{
 			Vehicle = v,
 			Action = InputAction.CameraUp,
 			KeyAction = GlfwKeyAction.Release,
 		});
+	}
 
 	/// <summary>The next stage's number, or -1 when every stage has fired.</summary>
 	public static int NextStage(Vehicle v) => v.Parts.SequenceList.GetNextSequenceNumber();
