@@ -73,6 +73,10 @@ public static class Commands
 				enginesOn = v.IsAnyEngineActive(),
 				attitude = $"{v.FlightComputer.AttitudeMode} {v.FlightComputer.AttitudeTrackTarget}",
 				nextStage = v.Parts.SequenceList.GetNextSequenceNumber(),
+				requireSignal = Universe.Rules.RequireSignal,
+				signal = v.Signal.Status.ToString(),
+				signalHops = v.Signal.Hops,
+				authority = v.Authority.ToString(),
 			};
 		}
 		return new
