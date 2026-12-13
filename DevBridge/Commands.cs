@@ -39,6 +39,7 @@ public static class Commands
 			["/land?body=<id>&lat=<deg>&lon=<deg>"] = "put the controlled vehicle on a body's surface (Luna, Mars...), through the game's teleport",
 			["/spot?body=<id>&lat=<deg>&sunel=<deg>&look=<id>"] = "longitudes at that latitude where the sun stands sunel degrees high, rising and setting; look: how high another body stands there (Earth from Luna)",
 			["/orbit?body=<id>&alt=<m>&lat=<deg>&phase=<deg>"] = "the controlled vehicle on a circular orbit round any body, going east; phase: degrees from the point under the sun (0 noon, 180 midnight); lat: inclination",
+			["/hud?color=<White|Amber|Orange|Cyan|Green|Pink>"] = "for screenshots: the HUD's colour for this session, as the Mods menu sets it but not saved; without color, the current one",
 			["/photo?menubar=0|1&labels=0|1"] = "for screenshots: hide (0) or show the game's menu bar, and the names of places on the ground",
 			["/simspeed?x=<speed>"] = "the simulation's speed (0 pauses it), without the console's log line on screen",
 			["/orbitcam?az=<rad>&el=<rad>&dist=<power>&fov=<deg>"] = "the flight camera around the vehicle (any of them; none: where it is), without the console's log line on screen",

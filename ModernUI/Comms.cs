@@ -10,7 +10,8 @@ namespace ModernUI;
 /// 2026.12.7): right of the navball, under the roll, a dot and a word. Green LINK: a signal
 /// straight to a ground station. Yellow RELAY: a signal only through other vehicles. Yellow
 /// NO SIGNAL: lost, but the crew can still fly. Red NO SIGNAL: lost, and losing it has cost
-/// control. Hovered, it gives the game's own details: the station or relay, or why the
+/// control. With Signal colours off, the dot is in the HUD's colour: filled with a signal,
+/// a ring without one. Hovered, it gives the game's own details: the station or relay, or why the
 /// signal was lost, and what control is left. It shows only while the save's Require Signal
 /// rule is on, as the stock light does.
 /// </summary>
@@ -58,7 +59,15 @@ public static class Comms
 		const float dot = 4.5f;
 		var valueY = at.Y + 20;
 		if (light != CommsLight.Unlit)
-			c.FillCircle(new float2(at.X + dot, valueY), dot, colour);
+		{
+			var centre = new float2(at.X + dot, valueY);
+			if (Settings.Current.SignalColors)
+				c.FillCircle(centre, dot, colour);
+			else if (light is CommsLight.Connected or CommsLight.RelayOnly)
+				c.FillCircle(centre, dot, White);
+			else
+				c.Circle(centre, dot - 0.75f, White, 1.5f);
+		}
 		float textX = at.X + (light != CommsLight.Unlit ? 2 * dot + 6 : 0);
 		c.Text(Fonts.SemiBold, SmallSize, new float2(textX, valueY), Align.Left, light == CommsLight.Unlit ? Faint : White, word, tracking: 1);
 

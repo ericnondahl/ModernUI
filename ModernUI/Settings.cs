@@ -58,6 +58,12 @@ public class Settings
 	public bool ResourceColors { get; set; }
 
 	/// <summary>
+	/// The COMMS readout's dot in green, yellow and red, as the stock light; off, in the HUD's
+	/// colour (filled with a signal, a ring without one).
+	/// </summary>
+	public bool SignalColors { get; set; } = true;
+
+	/// <summary>
 	/// The part window and the menu a click on a part opens, in flight, in the HUD's style
 	/// (see PartWindowStyle); off, as the game draws them.
 	/// </summary>

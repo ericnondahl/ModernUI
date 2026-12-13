@@ -59,4 +59,19 @@ public static class Photo
 		return new { azimuth = view.Azimuth, elevation = view.Elevation, distancePower = view.DistancePower,
 			fov = Math.Round(camera.GetFieldOfView() * 180 / Math.PI, 1) };
 	}
+
+	// The HUD's colour (ModernUI's Settings.Current.Color, by reflection, as the bridge reads
+	// its buttons), for this run only: the Mods menu's choice, without saving it.
+	public static object? HudColor(string? color)
+	{
+		var type = AppDomain.CurrentDomain.GetAssemblies()
+			.Select(a => a.GetType("ModernUI.Settings")).FirstOrDefault(t => t != null)
+			?? throw new InvalidOperationException("ModernUI isn't loaded");
+		var settings = type.GetProperty("Current", System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Static)?.GetValue(null)
+			?? throw new MissingMemberException("ModernUI.Settings.Current");
+		var property = type.GetProperty("Color") ?? throw new MissingMemberException("ModernUI.Settings.Color");
+		if (color != null)
+			property.SetValue(settings, Enum.Parse(property.PropertyType, color, ignoreCase: true));
+		return new { color = property.GetValue(settings)?.ToString() };
+	}
 }

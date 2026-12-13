@@ -5,17 +5,17 @@ It replaces every stock flight gauge, controls included, with a modern, minimal 
 lines and big numbers, no boxes or frames. It stays at the edges of the screen and folds
 away when nothing needs you, so the game's visuals come first.
 
-![ModernUI in flight](images/flight-v4.jpg)
+![ModernUI in flight](images/flight-v5.jpg)
 
-![A kitten on the Moon beside its capsule, with Earth over the horizon](images/moon-eva.jpg)
+![A kitten on the Moon beside its capsule, with Earth over the horizon](images/moon-eva-v2.jpg)
 
-![A capsule in orbit around Saturn, the rings behind it](images/saturn.jpg)
+![A capsule in orbit around Saturn, the rings behind it](images/saturn-v2.jpg)
 
-![Morning in Hellas Planitia on Mars](images/mars.jpg)
+![Morning in Hellas Planitia on Mars](images/mars-v2.jpg)
 
 | | |
 |---|---|
-| ![Ascent in CLEAN mode](images/clean.jpg) | ![Autopilot in orbit](images/autopilot.jpg) |
+| ![Ascent in CLEAN mode](images/clean.jpg) | ![Autopilot in orbit](images/autopilot-v2.jpg) |
 
 ## What's on screen
 
@@ -29,6 +29,8 @@ away when nothing needs you, so the game's visuals come first.
 | Top right | Autopilot: every mode, hold, target, thrust mode, profile and roll. When they apply: the next burn, the target, and in map view the burn editor |
 
 ![Staging: hover an action to see it on the rocket, drag it to another stage, drag a stage to reorder](images/staging.jpg)
+
+![COMMS: a link home, no signal with the crew still flying, and no signal or control](images/comms.jpg)
 
 Every control does what the stock button does, through the same game code, and is lit and
 greyed by the same rules.
@@ -65,10 +67,12 @@ Everything is under **Mods → ModernUI** in the game's menu bar:
   autopilot...).
 - **Resource colours**: tick it to draw the propellant, electricity and tank bars in the game's colour for
   each resource (hydrogen blue, NTO red, MMH orange, electricity yellow...) instead of the HUD's colour.
+- **Signal colours**: untick it to draw the COMMS light in the HUD's colour instead of green,
+  yellow and red: a filled dot with a signal, a ring without one.
 - **Style part windows**: untick it to have the part window and part menu drawn as the
   game draws them.
 
-![The HUD in each colour: white, amber, orange, cyan, green, pink](images/colours.jpg)
+![The HUD in each colour: white, amber, orange, cyan, green, pink](images/colours-v2.jpg)
 
 ## Install
 

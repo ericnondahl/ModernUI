@@ -135,6 +135,7 @@ console's log line showing on screen:
 
 ```sh
 scripts/dev.sh call photo --data-urlencode menubar=0 --data-urlencode labels=0  # no menu bar, no place names
+scripts/dev.sh call hud --data-urlencode color=Amber   # the HUD's colour for this run (not saved): the colours shot
 scripts/dev.sh call simspeed --data-urlencode x=0     # pause to set up a shot (x=1 again to shoot:
                                                       # paused, the game shows "Simulation paused")
 scripts/dev.sh call orbitcam --data-urlencode az=3.95 --data-urlencode el=-0.12 --data-urlencode dist=2.4
