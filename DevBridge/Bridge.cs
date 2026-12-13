@@ -123,6 +123,7 @@ public class Bridge
 				"/spot" => await OnGameThread(() => Places.Spot(Arg("body"), Num("lat") ?? 0, Num("sunel") ?? 5, query["look"])),
 				"/orbit" => await OnGameThread(() => Places.Orbit(Arg("body"), Num("alt") ?? throw new ArgumentException("missing ?alt="), Num("lat") ?? 0, Num("phase") ?? 0)),
 				"/photo" => await OnGameThread(() => Photo.Set(query["menubar"], query["labels"])),
+				"/hud" => await OnGameThread(() => Photo.HudColor(query["color"])),
 				"/simspeed" => await OnGameThread(() => Photo.SimSpeed(Num("x") ?? throw new ArgumentException("missing ?x="))),
 				"/orbitcam" => await OnGameThread(() => Photo.OrbitCamera(Num("az"), Num("el"), Num("dist"), Num("fov"))),
 				"/ui" =>await OnGameThread(() => Commands.ShowUi(Arg("show") != "0")),

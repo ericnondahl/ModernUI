@@ -137,6 +137,7 @@ static class ModsMenu
 		Toggle("Hide stock gauges", s.HideStockGauges, v => s.HideStockGauges = v);
 		Toggle("Section icons", s.SectionIcons, v => s.SectionIcons = v);
 		Toggle("Resource colours", s.ResourceColors, v => s.ResourceColors = v);
+		Toggle("Signal colours", s.SignalColors, v => s.SignalColors = v);
 		Toggle("Style part windows", s.StylePartWindows, v => s.StylePartWindows = v);
 	}
 
