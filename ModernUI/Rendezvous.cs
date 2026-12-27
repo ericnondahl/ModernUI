@@ -39,7 +39,7 @@ public static class Rendezvous
 		string name = c.Fit(Fonts.SemiBold, SmallSize + 2, target.Id.ToUpperInvariant(), Width - 72 - 96 - Icons.Offset, tracking: 1.4f);
 		c.Text(Fonts.SemiBold, SmallSize + 2, new float2(right - 72, hy), Align.Right, White, name, tracking: 1.4f);
 		if (Controls.Button(c, "TARGET CLEAR", "CLEAR", new float2(right - 64, top), new float2(right, top + RowHeight)))
-			InputEvents.ChangeTargetBuffer.Add(new InputEvents.ChangeTargetData { Vehicle = v, Target = null });
+			GameActions.ClearTarget(v);
 
 		// As Program's gauge update works them out.
 		double distance = (target.GetPositionEcl() - v.GetPositionEcl()).Length();
