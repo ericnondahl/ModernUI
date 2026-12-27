@@ -22,7 +22,7 @@ namespace ModernUI;
 /// Drag a chip onto another stage to fire it there, or drag a stage by its name to reorder
 /// the stages; holding a drag over a strip scrolls to the stages it hides. Fired stages
 /// take neither. Both go through the game's SequenceChangeBuffer,
-/// as the stock panel's drags do.
+/// as the stock panel's drags do (and as its commands, under Signal Delay).
 ///
 /// The game only computes the per-stage numbers while its Sequence or Engine gauge is
 /// enabled (PhysicsBubble), which they stay: the HUD skips drawing them, it doesn't
@@ -92,6 +92,9 @@ public static class Staging
 
 	static DragState? _drag;
 	static readonly List<Part> _highlighted = [];
+	static readonly List<Part> _detaching = [];
+	// Whether this frame's hover lit parts that detach (yellow): the caption says so.
+	static bool _hoverDetaches;
 	static (Item Item, float2 Min, float2 Max, string Caption)? _hovered;
 
 	// Scrolling: the lowest stage shown (an index into the sequences) once the player scrolls;
@@ -107,8 +110,9 @@ public static class Staging
 	public static void Reset(bool keepDrag = false)
 	{
 		foreach (var part in _highlighted)
-			part.HighlightedForSequence = false;
+			part.HighlightedForSequence = HighlightTint.None;
 		_highlighted.Clear();
+		_hoverDetaches = false;
 		_hovered = null;
 		if (!keepDrag)
 			_drag = null;
@@ -494,8 +498,7 @@ public static class Staging
 		{
 			if (!isNext)
 				c.FillRect(new float2(left, top), new float2(left + Width, top + row.Height), HoverFill, 3);
-			foreach (var part in s.Parts)
-				Highlight(part);
+			HighlightStage(s);
 			if (canDrag)
 				ImGui.SetMouseCursor(ImGuiMouseCursor.Hand);
 		}
@@ -522,7 +525,7 @@ public static class Staging
 			bool vacuum = s.Environment == PerformanceEnvironment.Vacuum;
 			var envMin = new float2(left + ColEnv, top + 3);
 			if (Controls.Button(c, $"STAGE {s.Number} ENV", vacuum ? "VAC" : "ATM", envMin, envMin + new float2(Width - ColEnv, RowHeight - 6), disabled: fired))
-				InputEvents.SequenceChangeBuffer.Add(new InputEvents.SequenceChangeData
+				GameActions.ChangeSequence(v, new InputEvents.SequenceChangeData
 				{
 					Operation = InputEvents.SequenceOp.SetEnvironment,
 					PartTree = v.Parts,
@@ -570,6 +573,9 @@ public static class Staging
 			text += $" · {verb}";
 		if (fuel >= 0)
 			text += $" · {fuel * 100:0}% FUEL";
+		// The stock tooltip's "The parts in yellow detach".
+		if (_hoverDetaches)
+			text += " · YELLOW PARTS DETACH";
 		return text;
 	}
 
@@ -648,12 +654,36 @@ public static class Staging
 		}
 	}
 
-	static void Highlight(Part part)
+	// As the stock panel lights them (SequenceList.HighlightForSequence, KSA 2026.12.16): the
+	// hovered parts in red, and the parts a decoupler among them will detach in yellow,
+	// which wins over red.
+	static void Highlight(Part part, HighlightTint tint = HighlightTint.Red)
 	{
-		part.HighlightedForSequence = true;
-		_highlighted.Add(part);
+		if (tint == HighlightTint.Yellow || part.HighlightedForSequence != HighlightTint.Yellow)
+		{
+			part.HighlightedForSequence = tint;
+			_highlighted.Add(part);
+		}
 	}
 
+	/// <summary>The parts the module will detach (a decoupler's other side), in yellow: SequenceList.HighlightDetachingParts.</summary>
+	static void HighlightDetaching(ISequenced module)
+	{
+		_detaching.Clear();
+		module.CollectDetachingParts(_detaching);
+		foreach (var root in _detaching)
+		{
+			var parts = new PartTreeIterator(root);
+			while (parts.GetNextNode() is { } part)
+			{
+				Highlight(part, HighlightTint.Yellow);
+				_hoverDetaches = true;
+			}
+		}
+		_detaching.Clear();
+	}
+
+	/// <summary>A chip: its parts, and what its module (and its symmetry counterparts') detach.</summary>
 	static void HighlightItem(Item item)
 	{
 		if (item.Group != null)
@@ -661,6 +691,29 @@ public static class Staging
 				Highlight(part);
 		else
 			Highlight(item.Leader);
+		HighlightDetaching(item.Module);
+		if (item.Group != null && item.Module is ModuleBase of)
+			foreach (var part in item.Group)
+			{
+				if (part == item.Leader)
+					continue;
+				foreach (var module in part.GetSubtreeSequencedModules())
+					if (module is ModuleBase m && m.GetType() == of.GetType() && m.TemplateId == of.TemplateId
+						&& module.Sequence == item.Module.Sequence)
+						HighlightDetaching(module);
+			}
+	}
+
+	/// <summary>A stage: its parts, and what each of its actions detach (SequenceList.HighlightSequence).</summary>
+	static void HighlightStage(Sequence s)
+	{
+		foreach (var part in s.Parts)
+		{
+			Highlight(part);
+			foreach (var module in part.GetSubtreeSequencedModules())
+				if (module.Sequence == s.Number && module is not IEnable { IsEnabled: false })
+					HighlightDetaching(module);
+		}
 	}
 
 	// ---- dragging ------------------------------------------------------------------------------
@@ -695,7 +748,7 @@ public static class Staging
 			if (released)
 			{
 				if (valid)
-					PlaceItem(item, drag.From, over!.Sequence, list, parts);
+					PlaceItem(drag.Vehicle, item, drag.From, over!.Sequence, list, parts);
 				_drag = null;
 			}
 			return;
@@ -727,7 +780,7 @@ public static class Staging
 		if (released)
 		{
 			if (insert >= 0)
-				InputEvents.SequenceChangeBuffer.Add(new InputEvents.SequenceChangeData
+				GameActions.ChangeSequence(drag.Vehicle, new InputEvents.SequenceChangeData
 				{
 					Operation = InputEvents.SequenceOp.Reorder,
 					PartTree = parts,
@@ -740,7 +793,7 @@ public static class Staging
 	}
 
 	/// <summary>An action into another stage, as the stock panel's drop on a stage: last in it.</summary>
-	static void PlaceItem(Item item, Sequence from, Sequence to, SequenceList list, PartTree parts)
+	static void PlaceItem(Vehicle v, Item item, Sequence from, Sequence to, SequenceList list, PartTree parts)
 	{
 		var change = new InputEvents.SequenceChangeData
 		{
@@ -764,7 +817,7 @@ public static class Staging
 		}
 		else
 			change.Operation = InputEvents.SequenceOp.PlacePart;
-		InputEvents.SequenceChangeBuffer.Add(change);
+		GameActions.ChangeSequence(v, change);
 	}
 
 	static int IndexOf(ReadOnlySpan<Sequence> sequences, Sequence s)

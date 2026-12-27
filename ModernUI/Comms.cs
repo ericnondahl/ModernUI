@@ -7,13 +7,15 @@ namespace ModernUI;
 
 /// <summary>
 /// The vehicle's signal home, as the stock attitude gauge's COMMS light shows it (KSA
-/// 2026.12.7): right of the navball, under the roll, a dot and a word. Green LINK: a signal
-/// straight to a ground station. Yellow RELAY: a signal only through other vehicles. Yellow
-/// NO SIGNAL: lost, but the crew can still fly. Red NO SIGNAL: lost, and losing it has cost
-/// control. With Signal colours off, the dot is in the HUD's colour: filled with a signal,
-/// a ring without one. Hovered, it gives the game's own details: the station or relay, or why the
-/// signal was lost, and what control is left. It shows only while the save's Require Signal
-/// rule is on, as the stock light does.
+/// 2026.12.16): right of the navball, under the roll, a dot and a word. Green LINK: a signal
+/// straight to a ground station, or to a crewed vehicle in control (a control point). Yellow
+/// LOSING: the signal is lost within 5 minutes. Yellow RELAY: a signal only through other
+/// vehicles. Yellow NO SIGNAL: lost, but the crew can still fly. Red NO SIGNAL: lost, and
+/// losing it has cost control. With Signal colours off, the dot is in the HUD's colour:
+/// filled with a signal, a ring without one. Hovered, it gives the game's own details: the
+/// station or relay, or why the signal was lost, what control is left, the command delay, and
+/// when the signal next changes. It shows only while the save's Require Signal rule is on, as
+/// the stock light does.
 /// </summary>
 public static class Comms
 {
@@ -28,9 +30,16 @@ public static class Comms
 	static readonly ImColor8 Red = new(255, 80, 70, 255);
 	static readonly ImColor8 CaptionFill = new(0, 0, 0, 210);
 
-	/// <summary>What the light shows, as the stock light decides it; null while the rule is off.</summary>
+	/// <summary>
+	/// What the light shows, as the stock light decides it; null while the rule is off. Since
+	/// KSA 2026.12.16 it warns 5 minutes before the signal is lost, from the game's forecast
+	/// for the controlled vehicle.
+	/// </summary>
 	public static CommsLight? Light(Vehicle v) =>
-		Universe.Rules.RequireSignal ? CommsStatusText.LightOf(in v.Signal, v.Authority) : null;
+		Universe.Rules.RequireSignal
+			? CommsStatusText.LightOf(in v.Signal, v.Authority,
+				v == Program.ControlledVehicle ? CommsForecast.SecondsToLoss(Universe.GetElapsedTime()) : double.PositiveInfinity)
+			: null;
 
 	/// <summary>Whether the vehicle has full control: the stock STAGE, IGNITE and SHUTDOWN need it.</summary>
 	public static bool FullControl(Vehicle v) => v.Authority == ControlAuthority.Full;
@@ -50,6 +59,7 @@ public static class Comms
 		var (word, colour) = light switch
 		{
 			CommsLight.Connected => ("LINK", Green),
+			CommsLight.AboutToLose => ("LOSING", Yellow),
 			CommsLight.RelayOnly => ("RELAY", Yellow),
 			CommsLight.LostStillControlled => ("NO SIGNAL", Yellow),
 			CommsLight.Lost => ("NO SIGNAL", Red),
@@ -63,7 +73,7 @@ public static class Comms
 			var centre = new float2(at.X + dot, valueY);
 			if (Settings.Current.SignalColors)
 				c.FillCircle(centre, dot, colour);
-			else if (light is CommsLight.Connected or CommsLight.RelayOnly)
+			else if (light is CommsLight.Connected or CommsLight.AboutToLose or CommsLight.RelayOnly)
 				c.FillCircle(centre, dot, White);
 			else
 				c.Circle(centre, dot - 0.75f, White, 1.5f);
@@ -103,13 +113,30 @@ public static class Comms
 			c.Text(Fonts.Medium, size, min + new float2(8, lineHeight / 2 + i * lineHeight), Align.Left, White, lines[i], tracking: 1.2f);
 	}
 
-	/// <summary>"SIGNAL: CONNECTED TO LC-39A" and "CONTROL: FULL", in the game's words (its COMMS light's tooltip).</summary>
+	/// <summary>
+	/// "SIGNAL: CONNECTED TO LC-39A" and "CONTROL: FULL", in the game's words (its COMMS light's
+	/// tooltip, GaugeButtonComms.OnHovered): with Signal Delay on, the delay and the commands on
+	/// their way; and when the signal is next lost or back.
+	/// </summary>
 	static string Details(Vehicle v)
 	{
-		Span<char> buffer = stackalloc char[256];
+		Span<char> buffer = stackalloc char[384];
 		var text = new SpanBuilder(buffer);
-		var signal = CommsNetwork.Explain(v);
-		CommsStatusText.AppendStatus(in signal, ref text);
-		return $"SIGNAL: {new string(text.Written).ToUpperInvariant()}\nCONTROL: {CommsStatusText.ControlName(v.Authority).ToUpperInvariant()}";
+		text.Append("Signal: ");
+		CommsStatusText.AppendStatus(CommsNetwork.Explain(v), ref text);
+		text.Append("\nControl: ");
+		text.Append(CommsStatusText.ControlName(v.Authority));
+		var now = Universe.GetElapsedTime();
+		if (Universe.Rules.RequireSignal && Universe.Rules.Comms.SignalDelay)
+		{
+			text.Append("\nDelay: ");
+			CommsStatusText.AppendCommandDelay(CommandDelay.DelayOf(v, Universe.Rules), ref text);
+			text.Append("\nCommands on the way: ");
+			CommsStatusText.AppendOnTheWay(CommandDelay.OnTheWay(v, now), now, ref text);
+		}
+		// The forecast is the controlled vehicle's.
+		if (v == Program.ControlledVehicle)
+			CommsStatusText.AppendNextChange(ref text, now);
+		return new string(text.Written).ToUpperInvariant();
 	}
 }

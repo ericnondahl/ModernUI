@@ -9,16 +9,24 @@ namespace ModernUI;
 /// </summary>
 public static class GameActions
 {
+	// Commands to a vehicle are added to the game's buffers inside CommandDelay.From(vehicle),
+	// as the stock buttons, keys and windows add them (KSA 2026.12.16): with the Signal Delay
+	// rule on they arrive after the light time, and without signal (and no crew able to fly)
+	// they are refused with the game's alert.
+
 	// ---- flight computer settings: autopilot, engines, RCS, burns, frames ------------
 	// As GaugeButtonFlightComputer does: queued, then Vehicle.SetEnum or ToggleEnum.
 
-	public static void Apply(Vehicle v, Enum value, bool toggle = false) =>
-		InputEvents.FlightComputerInputBuffer.Add(new InputEvents.FlightComputerInputData
-		{
-			Vehicle = v,
-			Toggle = toggle,
-			EnumValue = value,
-		});
+	public static void Apply(Vehicle v, Enum value, bool toggle = false)
+	{
+		using (CommandDelay.From(v))
+			InputEvents.FlightComputerInputBuffer.Add(new InputEvents.FlightComputerInputData
+			{
+				Vehicle = v,
+				Toggle = toggle,
+				EnumValue = value,
+			});
+	}
 
 	/// <summary>Whether the stock button for this setting would be lit.</summary>
 	public static bool IsOn(Vehicle v, Enum value) => v.IsSet(value, false);
@@ -35,16 +43,35 @@ public static class GameActions
 	/// </summary>
 	public static void ActivateNextStage(Vehicle v)
 	{
-		var lockout = Vehicle.ControlsLockout.Create(Universe.GetSimulationSpeed(), v.FlightComputer.AttitudeMode,
-			v.FlightComputer.BurnMode, v.Authority);
-		if (lockout.AlertIfNoFullControl("staging"))
-			return;
-		InputEvents.VehicleInputBuffer.Add(new InputEvents.VehicleInputData
+		using (CommandDelay.From(v))
 		{
-			Vehicle = v,
-			Action = InputAction.CameraUp,
-			KeyAction = GlfwKeyAction.Release,
-		});
+			var lockout = Vehicle.ControlsLockout.Create(Universe.GetSimulationSpeed(), v.FlightComputer.AttitudeMode,
+				v.FlightComputer.BurnMode, v.Authority, v.Id);
+			if (lockout.AlertIfNoFullControl("staging"))
+				return;
+			InputEvents.VehicleInputBuffer.Add(new InputEvents.VehicleInputData
+			{
+				Vehicle = v,
+				Action = InputAction.CameraUp,
+				KeyAction = GlfwKeyAction.Release,
+			});
+		}
+	}
+
+	// ---- target: as the map's and the planners' target buttons -------------------------
+
+	public static void ClearTarget(Vehicle v)
+	{
+		using (CommandDelay.From(v))
+			InputEvents.ChangeTargetBuffer.Add(new InputEvents.ChangeTargetData { Vehicle = v, Target = null });
+	}
+
+	// ---- staging: as the stock Sequence panel's drags and switches ---------------------
+
+	public static void ChangeSequence(Vehicle v, InputEvents.SequenceChangeData change)
+	{
+		using (CommandDelay.From(v))
+			InputEvents.SequenceChangeBuffer.Add(change);
 	}
 
 	/// <summary>The next stage's number, or -1 when every stage has fired.</summary>
